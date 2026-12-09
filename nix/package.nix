@@ -70,7 +70,7 @@ stdenvNoCC.mkDerivation {
     case "\''${1-}" in
       settings)
         shift
-        if [ ! -f "\$share/settings.qml" ]; then echo "settings: not built yet" >&2; exit 1; fi
+        ${quickshell}/bin/qs ipc -p "\$share/settings.qml" call settings raise >/dev/null 2>&1 && exit 0
         exec ${quickshell}/bin/qs -p "\$share/settings.qml" "\$@" ;;
       *) exec ${quickshell}/bin/qs -p "\$share/shell.qml" "\$@" ;;
     esac
