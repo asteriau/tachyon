@@ -6,6 +6,7 @@
   qt6,
   brightnessctl,
   ddcutil,
+  hyprsunset,
   quickshell,
   fonts,
   extraRuntimeInputs ? [ ],
@@ -74,6 +75,7 @@ stdenvNoCC.mkDerivation {
           [
             brightnessctl
             ddcutil
+            hyprsunset
           ]
           ++ extraRuntimeInputs
         )
