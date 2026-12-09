@@ -221,6 +221,7 @@ Scope {
                 const light = Config.options.theme === "light";
                 return [
                     { n: light ? "Dark mode" : "Light mode", ic: light ? "dark_mode" : "light_mode", run: () => Config.set("theme", light ? "dark" : "light") },
+                    { n: "Screenshot a region", ic: "screenshot", run: () => { ShellState.regionMode = "copy"; ShellState.toggle("region"); } },
                     { n: "Pick a colour", ic: "colorize", run: () => Quickshell.execDetached(["hyprpicker", "-a"]) },
                     { n: "Reload the shell", ic: "refresh", run: () => Quickshell.reload(false) },
                     { n: "Lock", ic: "lock", run: () => Session.lock() },
