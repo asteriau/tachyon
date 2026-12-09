@@ -52,6 +52,19 @@ Scope {
                 menu = menu === id ? "" : id;
             }
 
+            onMenuChanged: swap.restart()
+
+            NumberAnimation {
+                id: swap
+                target: content
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: 240
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.effects
+            }
+
             name: "sidebar"
             want: ShellState.sidebar
             from: 60

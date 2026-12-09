@@ -33,7 +33,7 @@ PanelWindow {
     margins.top: 38
     exclusionMode: ExclusionMode.Ignore
     implicitWidth: sheetWidth + (centered ? 2 : 1) * (16 + 24)
-    implicitHeight: fullH + 24
+    implicitHeight: (screen?.height ?? 1080) - 38
     color: "transparent"
     WlrLayershell.namespace: "tachyon-" + name
     WlrLayershell.layer: WlrLayer.Top
