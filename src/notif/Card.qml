@@ -65,7 +65,16 @@ Item {
         onTriggered: Notifs.dismissApp(root.group.app)
     }
 
+    property bool ready: false
+
+    Timer {
+        running: true
+        interval: 60
+        onTriggered: root.ready = true
+    }
+
     Behavior on implicitHeight {
+        enabled: root.ready
         NumberAnimation {
             duration: 500
             easing.type: Easing.BezierSpline

@@ -199,7 +199,7 @@ PanelWindow {
         bottomLeftRadius: sheet.bottomLeftRadius
         topRightRadius: sheet.topRightRadius
         bottomRightRadius: sheet.bottomRightRadius
-        opacity: sheet.height > 2 ? 1 : 0
+        visible: sheet.visible
     }
 
     Rectangle {
