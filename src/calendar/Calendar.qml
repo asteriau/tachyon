@@ -57,8 +57,12 @@ Scope {
                 p[next] = shown;
                 pages = p;
                 face = next;
-                (next ? go1 : go0).restart();
-                (next ? leave0 : leave1).restart();
+                go0.stop();
+                go1.stop();
+                leave0.stop();
+                leave1.stop();
+                (next ? go1 : go0).start();
+                (next ? leave0 : leave1).start();
             }
 
             onShownChanged: if (!shift) {
@@ -71,6 +75,14 @@ Scope {
                 id: lv
                 property Item grid
                 property Item title
+                onStarted: {
+                    lv.grid.moving = true;
+                    lv.title.moving = true;
+                }
+                onStopped: {
+                    lv.grid.moving = false;
+                    lv.title.moving = false;
+                }
                 NumberAnimation { target: lv.grid; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
                 NumberAnimation { target: lv.grid; property: "dx"; to: -28 * win.dir; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
                 NumberAnimation { target: lv.title; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
@@ -81,8 +93,14 @@ Scope {
                 id: ar
                 property Item grid
                 property Item title
+                onStopped: {
+                    ar.grid.moving = false;
+                    ar.title.moving = false;
+                }
                 ScriptAction {
                     script: {
+                        ar.grid.moving = true;
+                        ar.title.moving = true;
                         ar.grid.opacity = 0;
                         ar.title.opacity = 0;
                         ar.grid.dx = 28 * win.dir;
@@ -106,6 +124,8 @@ Scope {
             component Title: Label {
                 property int which
                 property real dx
+                property bool moving
+                layer.enabled: moving
                 readonly property var page: win.pages[which]
                 x: 14 + dx
                 height: 44
@@ -119,7 +139,10 @@ Scope {
                 id: pg
                 property int which
                 property real dx
+                property bool moving
                 readonly property var page: win.pages[which]
+                readonly property var cells: page ? C.grid(page.year, page.month, win.today) : []
+                layer.enabled: moving
                 x: 8 + dx
                 y: 24
                 columns: 7
@@ -127,12 +150,17 @@ Scope {
                 opacity: which === 0 ? 1 : 0
 
                 Repeater {
-                    model: pg.page ? C.grid(pg.page.year, pg.page.month, win.today) : []
+                    model: 42
 
                     Item {
                         id: cell
 
-                        required property var modelData
+                        required property int index
+                        readonly property var modelData: pg.cells[index] ?? ({
+                                day: "",
+                                out: true,
+                                today: false
+                            })
 
                         width: 296 / 7
                         height: 36

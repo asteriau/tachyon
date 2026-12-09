@@ -65,10 +65,24 @@ PanelWindow {
         t = 0;
         fade = 0;
         hazy = true;
-        inAnim.start();
+        gate.frames = 0;
+        gate.start();
+    }
+
+    FrameAnimation {
+        id: gate
+        property int frames: 0
+        onTriggered: {
+            if (++frames < 2)
+                return;
+            stop();
+            if (win.open)
+                inAnim.start();
+        }
     }
 
     function end(): void {
+        gate.stop();
         inAnim.stop();
         if (!centered)
             ShellState.handoff = {
