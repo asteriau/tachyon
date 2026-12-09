@@ -11,7 +11,7 @@ Scope {
     id: root
 
     readonly property var groups: Notifs.popups
-    readonly property bool live: groups.length > 0 || hold.running
+    property bool live: false
     property real burstAt: 0
     property int burst: 0
 
@@ -25,9 +25,13 @@ Scope {
             if (!burst)
                 burstAt = t;
         }
-        keys.sync(groups.map(g => g.app));
-        if (!groups.length)
+        if (groups.length) {
+            hold.stop();
+            live = true;
+        } else if (live) {
             hold.restart();
+        }
+        keys.sync(groups.map(g => g.app));
     }
 
     Keyed {
@@ -37,6 +41,7 @@ Scope {
     Timer {
         id: hold
         interval: 440
+        onTriggered: root.live = false
     }
 
     LazyLoader {
@@ -94,7 +99,11 @@ Scope {
                 interactive: false
                 model: keys
 
-                add: Transition {
+                populate: arrive
+                add: arrive
+
+                Transition {
+                    id: arrive
                     SequentialAnimation {
                         PropertyAction { property: "opacity"; value: 0 }
                         PauseAnimation { duration: root.burst * 60 }
