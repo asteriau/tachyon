@@ -19,6 +19,11 @@ Scope {
             return name === "lock" || ShellState.popups.indexOf(name) !== -1 ? String(ShellState[name]) : "unknown: " + name;
         }
 
+        function reload(): string {
+            Quickshell.reload(false);
+            return "ok";
+        }
+
         function get(key: string): string {
             return JSON.stringify(Config.options[key]);
         }

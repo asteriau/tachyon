@@ -9,7 +9,10 @@ import qs.launcher
 import qs.notif
 import qs.osd
 import qs.player
+import qs.polkit
+import qs.reload
 import qs.services
+import qs.session
 import qs.sidebar
 import "bar/bar.js" as B
 
@@ -34,6 +37,12 @@ ShellRoot {
     Player {}
 
     Launcher {}
+
+    SessionMenu {}
+
+    Polkit {}
+
+    Reload {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
