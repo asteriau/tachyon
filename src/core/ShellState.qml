@@ -12,6 +12,7 @@ Singleton {
     property bool region: false
     property bool calendar: false
     property bool player: false
+    property var bars: []
     property bool lock: false
 
     property string launcherQuery: ""

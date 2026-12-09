@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.common
 import qs.core
 import qs.services
+import "bar.js" as B
 
 PanelWindow {
     id: root
@@ -18,6 +19,8 @@ PanelWindow {
     readonly property real barTop: atTop ? 0 : height - 38
 
     screen: modelData
+    Component.onCompleted: ShellState.bars = ShellState.bars.concat([root])
+    Component.onDestruction: ShellState.bars = ShellState.bars.filter(b => b !== root)
     anchors.left: true
     anchors.right: true
     anchors.top: atTop
@@ -27,6 +30,11 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "tachyon-bar"
     WlrLayershell.layer: WlrLayer.Top
+
+    IdleInhibitor {
+        window: root
+        enabled: KeepAwake.on && root.modelData === Screens.list.find(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
+    }
 
     mask: Region {
         item: hit
@@ -115,7 +123,9 @@ PanelWindow {
 
                 Clock {}
 
-                Status {}
+                Status {
+                    unread: Notifs.unread
+                }
             }
         }
 

@@ -3,8 +3,10 @@ import Quickshell
 import qs.common
 import qs.bar
 import qs.core
+import qs.notif
 import qs.osd
 import qs.services
+import qs.sidebar
 import "bar/bar.js" as B
 
 ShellRoot {
@@ -12,6 +14,10 @@ ShellRoot {
     Ipc {}
 
     Osd {}
+
+    Popups {}
+
+    Sidebar {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
