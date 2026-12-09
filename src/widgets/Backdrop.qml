@@ -9,8 +9,6 @@ Item {
     required property var screen
     property bool shown: false
     readonly property bool ready: cap.hasContent
-    readonly property int sw: Math.max(1, Math.round(width / 4))
-    readonly property int sh: Math.max(1, Math.round(height / 4))
 
     ScreencopyView {
         id: cap
@@ -21,48 +19,11 @@ Item {
         visible: false
     }
 
-    ShaderEffectSource {
-        id: small
-        sourceItem: cap
-        textureSize: Qt.size(root.sw, root.sh)
-        hideSource: true
-        visible: false
-    }
-
-    ShaderEffect {
-        id: across
-        width: root.sw
-        height: root.sh
-        visible: false
-        property var source: small
-        property vector2d dir: Qt.vector2d(1 / root.sw, 0)
-        property real sat: 1
-        fragmentShader: Qt.resolvedUrl("../shaders/blur.frag.qsb")
-    }
-
-    ShaderEffectSource {
-        id: acrossTex
-        sourceItem: across
-        hideSource: true
-        visible: false
-    }
-
-    ShaderEffect {
-        id: down
-        width: root.sw
-        height: root.sh
-        visible: false
-        property var source: acrossTex
-        property vector2d dir: Qt.vector2d(0, 1 / root.sh)
-        property real sat: 0.9
-        fragmentShader: Qt.resolvedUrl("../shaders/blur.frag.qsb")
-    }
-
-    ShaderEffectSource {
+    Blur {
         anchors.fill: parent
-        sourceItem: down
-        hideSource: true
-        smooth: true
+        source: cap
+        radius: 28
+        sat: 0.9
         opacity: root.shown && root.ready ? 1 : 0
 
         Behavior on opacity {
