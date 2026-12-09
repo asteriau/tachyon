@@ -34,5 +34,6 @@ ShellRoot {
     Component.onCompleted: {
         void Config.options;
         void Theme.c;
+        void Calm;
     }
 }

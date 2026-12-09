@@ -13,6 +13,7 @@ Item {
     readonly property MprisPlayer player: Players.active
     readonly property string title: player?.trackTitle ?? ""
     readonly property bool paused: !(player?.isPlaying ?? false)
+    readonly property Item pill: shade
     readonly property real titleWidth: Math.min(380, label.implicitWidth)
 
     visible: title !== ""

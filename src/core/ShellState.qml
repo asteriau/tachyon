@@ -13,6 +13,7 @@ Singleton {
     property bool calendar: false
     property bool player: false
     property var bars: []
+    property var handoff: null
     property bool lock: false
 
     property string launcherQuery: ""

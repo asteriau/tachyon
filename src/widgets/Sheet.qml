@@ -12,7 +12,7 @@ PanelWindow {
     id: win
 
     property bool want: false
-    property real from: 60
+    property string source: "status"
     property real sheetWidth: 400
     property real fullH: 100
     property string name: "sheet"
@@ -23,7 +23,76 @@ PanelWindow {
     property bool shown: false
     property bool settled: false
 
+    property real t: 0
+    property real fade: 0
+    property bool hazy: false
+    property real aW: 60
+    property real aH: 0
+    property real aR: 6
+    property real shownH: fullH
+
     signal dismissed
+
+    function shutWidth(): real {
+        const bar = ShellState.bars.find(b => b.modelData === win.screen);
+        const s = bar ? bar.span(win.source) : null;
+        if (!s)
+            return centered ? 140 : 60;
+        return centered ? s.w : (bar.width - s.x);
+    }
+
+    function docked(): bool {
+        return !centered && ((name !== "sidebar" && ShellState.sidebar) || (name !== "calendar" && ShellState.calendar));
+    }
+
+    function begin(): void {
+        if (!open)
+            return;
+        const h = ShellState.handoff;
+        const near = !centered && h && h.name !== name && Date.now() - h.time < 150;
+        inAnim.stop();
+        outAnim.stop();
+        if (near) {
+            aW = h.w;
+            aH = h.h;
+            aR = 16;
+        } else {
+            aW = shutWidth();
+            aH = 0;
+            aR = 6;
+        }
+        ShellState.handoff = null;
+        t = 0;
+        fade = 0;
+        hazy = true;
+        inAnim.start();
+    }
+
+    function end(): void {
+        inAnim.stop();
+        if (!centered)
+            ShellState.handoff = {
+                name: name,
+                w: sheet.width,
+                h: sheet.height,
+                time: Date.now()
+            };
+        Qt.callLater(() => {
+            if (win.open)
+                return;
+            if (win.docked()) {
+                outAnim.stop();
+                win.t = 0;
+                win.fade = 0;
+                return;
+            }
+            win.aW = win.shutWidth();
+            win.aH = 0;
+            win.aR = 6;
+            win.hazy = false;
+            outAnim.start();
+        });
+    }
 
     screen: Screens.list.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Screens.list[0]
     anchors.right: !centered
@@ -43,13 +112,67 @@ PanelWindow {
     onOpenChanged: {
         settled = false;
         if (open)
-            settle.restart();
+            Qt.callLater(begin);
+        else
+            end();
     }
 
-    Timer {
-        id: settle
-        interval: 420
-        onTriggered: win.settled = true
+    Behavior on shownH {
+        enabled: win.settled
+        NumberAnimation {
+            duration: 500
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.spatial
+        }
+    }
+
+    ParallelAnimation {
+        id: inAnim
+        NumberAnimation {
+            target: win
+            property: "t"
+            to: 1
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.dec
+        }
+        SequentialAnimation {
+            PauseAnimation {
+                duration: 110
+            }
+            NumberAnimation {
+                target: win
+                property: "fade"
+                to: 1
+                duration: 220
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.effects
+            }
+        }
+        onFinished: {
+            win.hazy = false;
+            win.settled = true;
+        }
+    }
+
+    ParallelAnimation {
+        id: outAnim
+        NumberAnimation {
+            target: win
+            property: "t"
+            to: 0
+            duration: 200
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.acc
+        }
+        NumberAnimation {
+            target: win
+            property: "fade"
+            to: 0
+            duration: 90
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.exit
+        }
     }
 
     mask: Region {
@@ -82,21 +205,19 @@ PanelWindow {
     Rectangle {
         id: sheet
 
-        readonly property real r: 6 + 10 * Math.min(1, height / Math.max(1, win.fullH))
+        readonly property real r: win.aR + (16 - win.aR) * win.t
 
         x: win.centered ? (parent.width - width) / 2 : parent.width - width
         y: win.atTop ? 0 : parent.height - height
-        width: win.open ? win.sheetWidth : win.from
-        height: win.open ? win.fullH : 0
+        width: Math.max(0, win.aW + (win.sheetWidth - win.aW) * win.t)
+        height: Math.max(0, win.aH + (win.shownH - win.aH) * win.t)
+        visible: height > 0.5
         color: Theme.c.bg
         topLeftRadius: win.atTop ? 0 : r
         bottomLeftRadius: win.atTop ? r : 0
         topRightRadius: win.centered && !win.atTop ? r : 0
         bottomRightRadius: win.centered && win.atTop ? r : 0
         clip: true
-
-        Behavior on width { NumberAnimation { duration: win.open ? 400 : 200; easing.type: Easing.BezierSpline; easing.bezierCurve: win.open ? Theme.curves.dec : Theme.curves.acc } }
-        Behavior on height { NumberAnimation { duration: !win.open ? 200 : win.settled ? 500 : 400; easing.type: Easing.BezierSpline; easing.bezierCurve: !win.open ? Theme.curves.acc : win.settled ? Theme.curves.spatial : Theme.curves.dec } }
 
         Item {
             id: inner
@@ -105,6 +226,13 @@ PanelWindow {
             width: win.sheetWidth
             height: win.fullH
             focus: true
+            opacity: win.fade
+            layer.enabled: win.hazy && win.fade < 1
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blurMax: 12
+                blur: 1 - win.fade
+            }
         }
     }
 
@@ -117,7 +245,7 @@ PanelWindow {
         y: win.atTop ? 0 : parent.height - s
         width: s
         height: s
-        visible: sheet.height > 0
+        visible: sheet.visible
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -146,7 +274,7 @@ PanelWindow {
         y: win.atTop ? 0 : parent.height - s
         width: s
         height: s
-        visible: win.centered && sheet.height > 0
+        visible: win.centered && sheet.visible
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

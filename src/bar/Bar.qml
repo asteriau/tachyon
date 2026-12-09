@@ -13,6 +13,21 @@ PanelWindow {
 
     required property ShellScreen modelData
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(modelData)
+
+    function span(which: string): var {
+        const it = ({
+                clock: clock,
+                status: status,
+                song: song.pill
+            })[which];
+        if (!it)
+            return null;
+        const p = it.mapToItem(null, 0, 0);
+        return {
+            x: p.x,
+            w: it.width
+        };
+    }
     readonly property bool atTop: Config.options.barPos === "top"
     readonly property bool autoHide: Config.options.barHide
     readonly property bool shown: !autoHide || edge.hovered || tray.open || ShellState.sidebar || ShellState.calendar || ShellState.player
@@ -129,14 +144,19 @@ PanelWindow {
                     atTop: root.atTop
                 }
 
-                Clock {}
+                Clock {
+                    id: clock
+                }
 
                 Status {
+                    id: status
                     unread: Notifs.unread
                 }
             }
         }
 
-        Song {}
+        Song {
+            id: song
+        }
     }
 }

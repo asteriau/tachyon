@@ -57,7 +57,7 @@ Scope {
             name: "player"
             centered: true
             want: ShellState.player
-            from: 140
+            source: "song"
             sheetWidth: 400
             fullH: 120
             onDismissed: ShellState.player = false
