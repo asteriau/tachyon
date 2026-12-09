@@ -104,6 +104,8 @@ PanelWindow {
                 outAnim.stop();
                 win.t = 0;
                 win.fade = 0;
+                win.aW = 0;
+                win.aH = 0;
                 return;
             }
             win.aW = win.shutWidth();
