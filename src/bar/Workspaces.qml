@@ -14,25 +14,29 @@ Row {
         Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({workspace = " + id + "})" : "workspace " + id);
     }
 
+    height: 38
+
     Repeater {
         model: Config.options.wsShown
 
         Item {
-            id: dot
+            id: slot
 
             required property int index
             readonly property int ws: index + 1
             readonly property string state: B.dotState(ws, root.active, root.occupied)
+            readonly property bool lit: state === "act" || hover.hovered
+            readonly property bool empty: root.occupied.indexOf(ws) === -1
 
-            width: 17
+            width: 32
             height: 38
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 7
-                height: 7
-                radius: 3.5
-                color: dot.state === "act" || hover.hovered && dot.state === "occ" ? Theme.c.accent : hover.hovered ? Theme.c.red : dot.state === "occ" ? Theme.c.dotOcc : Theme.c.dotEmpty
+                width: 13
+                height: 13
+                radius: 6.5
+                color: !slot.lit ? Theme.c.ws : slot.empty ? Theme.c.red : Theme.c.accent
 
                 Behavior on color {
                     ColorAnimation {
@@ -49,7 +53,7 @@ Row {
             }
 
             TapHandler {
-                onTapped: root.go(dot.ws)
+                onTapped: root.go(slot.ws)
             }
         }
     }

@@ -104,12 +104,7 @@ PanelWindow {
             }
 
             Workspaces {
-                x: 15
-                monitor: root.monitor
-            }
-
-            Focused {
-                x: 126
+                x: 10
                 monitor: root.monitor
             }
         }
