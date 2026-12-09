@@ -8,8 +8,9 @@ Singleton {
     id: root
 
     property MprisPlayer recent: null
+    readonly property var spotify: Mpris.players.values.filter(p => (p.dbusName ?? "").startsWith("org.mpris.MediaPlayer2.spotify"))
     readonly property MprisPlayer active: {
-        const all = Mpris.players.values;
+        const all = spotify;
         const playing = all.find(p => p.isPlaying);
         if (playing)
             return playing;
