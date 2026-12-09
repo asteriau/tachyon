@@ -48,6 +48,8 @@
             pkgs.qt6.qtdeclarative
             pkgs.nixfmt
           ];
+          QML_IMPORT_PATH = "${pkgs.qt6.qtdeclarative}/lib/qt-6/qml";
+          QT_PLUGIN_PATH = "${pkgs.qt6.qtbase}/lib/qt-6/plugins";
         };
       });
 
