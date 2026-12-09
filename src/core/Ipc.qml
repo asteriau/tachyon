@@ -72,4 +72,15 @@ Scope {
             return "ok";
         }
     }
+
+    IpcHandler {
+        target: "cheatsheet"
+
+        function search(query: string): string {
+            ShellState.cheatQuery = query;
+            if (!ShellState.cheatsheet)
+                ShellState.toggle("cheatsheet");
+            return "ok";
+        }
+    }
 }

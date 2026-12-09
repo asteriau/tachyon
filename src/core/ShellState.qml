@@ -19,6 +19,8 @@ Singleton {
     property string launcherQuery: ""
     property string launcherTab: "apps"
     property string regionMode: "copy"
+    property string cheatQuery: ""
+    onCheatsheetChanged: if (!cheatsheet) cheatQuery = ""
     onLauncherChanged: if (!launcher) launcherQuery = ""
 
     readonly property var popups: ["launcher", "sidebar", "session", "cheatsheet", "region", "calendar", "player"]

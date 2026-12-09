@@ -3,6 +3,7 @@ import Quickshell
 import qs.common
 import qs.bar
 import qs.calendar
+import qs.cheatsheet
 import qs.core
 import qs.desktop
 import qs.launcher
@@ -54,6 +55,8 @@ ShellRoot {
     Lock {}
 
     Region {}
+
+    Cheatsheet {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
