@@ -126,6 +126,7 @@ Scope {
                     Item {
                         visible: win.menu !== ""
                         opacity: win.fresh
+                        layer.enabled: win.fresh < 1
                         width: parent.width
                         height: 44
 
@@ -149,6 +150,7 @@ Scope {
                     Flickable {
                         visible: win.menu !== ""
                         opacity: win.fresh
+                        layer.enabled: win.fresh < 1
                         width: parent.width
                         height: Math.min(460, menuBody.implicitHeight) + 10
                         contentHeight: menuBody.implicitHeight
@@ -173,6 +175,7 @@ Scope {
                     Item {
                         visible: win.menu === ""
                         opacity: win.fresh
+                        layer.enabled: win.fresh < 1
                         width: parent.width
                         height: 44
 
@@ -199,6 +202,7 @@ Scope {
                     Item {
                         visible: win.menu === ""
                         opacity: win.fresh
+                        layer.enabled: win.fresh < 1
                         width: parent.width
                         height: list.count ? list.height + 8 : 0
 
