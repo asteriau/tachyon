@@ -14,12 +14,22 @@ PopupWindow {
     required property bool atTop
     readonly property int cols: Math.min(4, Math.max(1, SystemTray.items.values.length))
     property var menuFor: null
+    property bool leaving: false
 
     signal dismissed
+    signal gone
+
+    function leave(): void {
+        if (leaving)
+            return;
+        leaving = true;
+        rise.stop();
+        fall.start();
+    }
 
     anchor.window: barWindow
     anchor.rect.x: barWindow.contentItem.mapFromItem(anchorItem, anchorItem.width / 2, 0).x - width / 2
-    anchor.rect.y: atTop ? barWindow.barTop + 38 + 8 : barWindow.barTop - height - 8
+    anchor.rect.y: atTop ? barWindow.barTop + 38 + 8 - 18 : barWindow.barTop - height + 18 - 8
     implicitWidth: grid.implicitWidth + 12 + 36
     implicitHeight: grid.implicitHeight + 12 + 36
     color: "transparent"
@@ -27,16 +37,40 @@ PopupWindow {
 
     HyprlandFocusGrab {
         active: true
-        windows: [root, root.barWindow]
+        windows: [root]
         onCleared: root.dismissed()
     }
 
     Panel {
+        id: panel
+
+        property real dy: root.atTop ? -8 : 8
+
         x: 18
-        y: 18
+        y: 18 + dy
+        opacity: 0
+        Component.onCompleted: rise.start()
+
+        ParallelAnimation {
+            id: rise
+            NumberAnimation { target: panel; property: "opacity"; to: 1; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease }
+            NumberAnimation { target: panel; property: "dy"; to: 0; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease }
+        }
+
+        ParallelAnimation {
+            id: fall
+            NumberAnimation { target: panel; property: "opacity"; to: 0; duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+            NumberAnimation { target: panel; property: "dy"; to: root.atTop ? -8 : 8; duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+            onFinished: root.gone()
+        }
         width: grid.implicitWidth + 12
         height: grid.implicitHeight + 12
         radius: 10
+
+        Item {
+            focus: true
+            Keys.onEscapePressed: root.dismissed()
+        }
 
         Grid {
             id: grid
@@ -61,7 +95,6 @@ PopupWindow {
                         radius: 7
                         color: Theme.c.p3
                         opacity: tapHover.hovered ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: 150 } }
                     }
 
                     IconImage {

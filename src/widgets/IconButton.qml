@@ -17,7 +17,6 @@ Item {
         radius: 8
         color: Theme.c.p3
         opacity: hover.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     Icon {

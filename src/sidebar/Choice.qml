@@ -14,12 +14,20 @@ Item {
     property bool checked
     property bool isSwitch
     property bool busy
+    property bool away
     default property alias extra: tail.data
 
     signal picked
+    signal context(real x, real y)
 
     width: parent?.width ?? 380
     implicitHeight: Math.max(44, nameLabel.implicitHeight + (lined ? line.implicitHeight : 0) + 10)
+
+    component Tint: ColorAnimation {
+        duration: 200
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.ease
+    }
 
     component Fx: NumberAnimation {
         duration: 280
@@ -32,7 +40,6 @@ Item {
         radius: 8
         color: Theme.c.p2
         opacity: hover.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     readonly property color tone: hover.hovered || checked ? Theme.c.fg : Theme.c.fg2
@@ -49,7 +56,7 @@ Item {
             size: root.glyph === "wifi" || root.glyph === "lan" ? 17 : 20
             style: Text.Normal
             color: root.tone
-            Behavior on color { ColorAnimation { duration: 200 } }
+            Behavior on color { Tint {} }
         }
 
         IconImage {
@@ -61,12 +68,13 @@ Item {
 
         Rectangle {
             visible: root.locked
-            x: 12
-            y: parent.height / 2 + 2
+            x: 10
+            y: parent.height / 2 - 1
             width: 14
             height: 14
             radius: 7
             color: hover.hovered ? Theme.c.p2 : Theme.c.bg
+            Behavior on color { Tint {} }
 
             Icon {
                 anchors.centerIn: parent
@@ -162,8 +170,16 @@ Item {
         readonly property real block: root.lined ? nameLabel.implicitHeight + line.implicitHeight : nameLabel.implicitHeight
 
         x: 46
-        width: root.width - 46 - 44
+        width: root.width - 102
         height: root.height
+        opacity: root.away ? 0 : 1
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 120
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.effects
+            }
+        }
 
         Item {
             y: Math.round((root.height - words.block) / 2)
@@ -190,7 +206,7 @@ Item {
                 elide: Text.ElideRight
                 text: root.name
                 color: root.tone
-                Behavior on color { ColorAnimation { duration: 200 } }
+                Behavior on color { Tint {} }
             }
 
             Label {
@@ -202,6 +218,7 @@ Item {
                 elide: Text.ElideRight
                 text: root.shownNote
                 color: root.busy ? Theme.c.fg2 : Theme.c.fg3
+                Behavior on color { Tint {} }
             }
         }
     }
@@ -231,6 +248,7 @@ Item {
     }
 
     TapHandler {
-        onTapped: root.picked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onTapped: (p, button) => button === Qt.RightButton ? root.context(p.position.x, p.position.y) : root.picked()
     }
 }

@@ -33,7 +33,7 @@ Column {
     Caption {
         visible: Bt.on
         first: true
-        text: root.devices.length ? "Devices" : "No paired devices"
+        text: "Devices"
     }
 
     Repeater {

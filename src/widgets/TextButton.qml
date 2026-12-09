@@ -5,10 +5,11 @@ Item {
     id: root
 
     property string text
+    property real pad: 12
 
     signal picked
 
-    implicitWidth: label.implicitWidth + 24
+    implicitWidth: label.implicitWidth + 2 * pad
     implicitHeight: 36
 
     Rectangle {
@@ -16,7 +17,6 @@ Item {
         radius: 8
         color: Theme.c.p3
         opacity: hover.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
     Label {

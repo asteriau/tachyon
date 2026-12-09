@@ -19,32 +19,60 @@ Item {
         lit: hover.hovered || ShellState.sidebar
     }
 
+    Ink {
+        target: netIcon
+        x: row.x + netIcon.x
+    }
+
+    Ink {
+        target: btIcon
+        x: row.x + btIcon.x
+    }
+
+    Ink {
+        target: volIcon
+        x: row.x + volIcon.x
+    }
+
     Row {
         id: row
         x: 8
         height: 38
-        spacing: 7
+        spacing: 6.72
 
-        CapIcon {
+        Icon {
+            id: netIcon
+            y: 7
+            width: 16
+            height: 20
             name: Net.icon
             color: Net.online ? Theme.c.fg : Theme.c.fg3
         }
 
-        CapIcon {
+        Icon {
+            id: btIcon
+            y: 7
+            width: 16
+            height: 20
             visible: Bt.on
             name: "bluetooth"
         }
 
-        CapIcon {
+        Icon {
+            id: volIcon
+            y: 8
+            width: 16
+            height: 20
             name: Audio.muted || Audio.volume <= 0 ? "volume_off" : "volume_up"
         }
 
         Item {
             visible: root.unread
-            width: 3
+            width: 5 + 5.4 - 6.72
             height: 38
 
             Rectangle {
+                x: 5.4 - 6.72
                 y: 16
                 width: 5
                 height: 5

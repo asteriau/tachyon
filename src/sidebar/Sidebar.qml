@@ -13,6 +13,37 @@ Scope {
 
     property bool loaded: false
 
+    component Face: Row {
+        property string head
+        property string tail
+        property bool shown
+
+        height: 44
+        spacing: 8
+        opacity: shown ? 1 : 0
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.ease
+            }
+        }
+
+        Label {
+            visible: text !== ""
+            height: 44
+            size: 14
+            text: parent.head
+        }
+
+        Label {
+            height: 44
+            size: 14
+            color: Theme.c.fg2
+            text: parent.tail
+        }
+    }
+
     Connections {
         target: ShellState
         function onSidebarChanged() {
@@ -36,7 +67,7 @@ Scope {
         Sheet {
             id: win
 
-            property string hoverName: ""
+            property Item hoverTg: null
             property string menu: ""
             readonly property var titles: ({
                     net: "Internet",
@@ -147,19 +178,16 @@ Scope {
                         }
                     }
 
-                    Flickable {
+                    Item {
                         visible: win.menu !== ""
                         opacity: win.fresh
                         layer.enabled: win.fresh < 1
                         width: parent.width
-                        height: Math.min(460, menuBody.implicitHeight) + 10
-                        contentHeight: menuBody.implicitHeight
-                        topMargin: 2
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
+                        height: menuBody.implicitHeight + 2
 
                         Loader {
                             id: menuBody
+                            y: 2
                             width: 380
                             sourceComponent: ({
                                     net: netMenu,
@@ -219,21 +247,106 @@ Scope {
                                 id: keys
                             }
 
+                            property bool armed: false
+                            property Item follow: null
+                            property real from: 0
+
+                            function reveal(c: Item): void {
+                                follow = c;
+                                from = contentY;
+                                trail.restart();
+                            }
+
+                            function track(): void {
+                                if (!follow)
+                                    return;
+                                const top = follow.y;
+                                const below = follow.y + follow.height < originY + contentHeight - 1 ? 36 : 0;
+                                const to = Math.min(Math.max(from, top + follow.height + below - height), top - (top > originY ? 36 : 0), originY + contentHeight - height);
+                                if (to > from + .5)
+                                    contentY = to;
+                            }
+
+                            onContentHeightChanged: track()
+
+                            Timer {
+                                id: trail
+                                interval: 520
+                                onTriggered: {
+                                    list.track();
+                                    list.follow = null;
+                                }
+                            }
+
                             Connections {
                                 target: Notifs
                                 function onGroupsChanged() {
                                     keys.sync(Notifs.groups.map(g => g.app));
                                 }
                             }
-                            Component.onCompleted: keys.sync(Notifs.groups.map(g => g.app))
+                            Component.onCompleted: {
+                                keys.sync(Notifs.groups.map(g => g.app));
+                                armed = true;
+                            }
 
+                            Transition {
+                                id: arrive
+                                SequentialAnimation {
+                                    PropertyAction {
+                                        property: "opacity"
+                                        value: 0
+                                    }
+                                    PauseAnimation {
+                                        duration: (arrive.ViewTransition.index - arrive.ViewTransition.targetIndexes[0]) * 50
+                                    }
+                                    ParallelAnimation {
+                                        NumberAnimation {
+                                            property: "opacity"
+                                            to: 1
+                                            duration: 340
+                                            easing.type: Easing.BezierSpline
+                                            easing.bezierCurve: Theme.curves.ease
+                                        }
+                                        NumberAnimation {
+                                            property: "x"
+                                            from: 28
+                                            to: 0
+                                            duration: 340
+                                            easing.type: Easing.BezierSpline
+                                            easing.bezierCurve: Theme.curves.ease
+                                        }
+                                    }
+                                }
+                            }
+
+                            add: armed ? arrive : null
                             remove: Transition {
+                                NumberAnimation {
+                                    property: "x"
+                                    to: 440
+                                    duration: 220
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.ease
+                                }
                                 NumberAnimation {
                                     property: "opacity"
                                     to: 0
-                                    duration: 200
+                                    duration: 220
                                     easing.type: Easing.BezierSpline
-                                    easing.bezierCurve: Theme.curves.acc
+                                    easing.bezierCurve: Theme.curves.ease
+                                }
+                            }
+                            removeDisplaced: Transition {
+                                SequentialAnimation {
+                                    PauseAnimation {
+                                        duration: 220
+                                    }
+                                    NumberAnimation {
+                                        property: "y"
+                                        duration: 200
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theme.curves.ease
+                                    }
                                 }
                             }
                             displaced: Transition {
@@ -246,6 +359,7 @@ Scope {
                             }
 
                             delegate: Card {
+                                id: card
                                 required property string key
                                 readonly property var g: Notifs.groups.find(x => x.app === key) ?? null
                                 group: g ?? {
@@ -259,6 +373,10 @@ Scope {
                                 }
                                 inList: true
                                 visible: g !== null
+                                onOpenChanged: if (open)
+                                    list.reveal(card)
+                                onHeightChanged: if (list.follow === card)
+                                    list.track()
                             }
                         }
 
@@ -270,6 +388,8 @@ Scope {
                             Behavior on opacity {
                                 NumberAnimation {
                                     duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.effects
                                 }
                             }
                             gradient: Gradient {
@@ -292,6 +412,8 @@ Scope {
                             Behavior on opacity {
                                 NumberAnimation {
                                     duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.effects
                                 }
                             }
                             gradient: Gradient {
@@ -316,7 +438,9 @@ Scope {
                             id: slot
 
                             property int face: 0
-                            readonly property string line: win.hoverName || N.count(Notifs.list.length)
+                            readonly property string head: win.hoverTg?.name ?? ""
+                            readonly property string tail: win.hoverTg?.status ?? N.count(Notifs.list.length)
+                            readonly property string line: head + "\n" + tail
 
                             x: 14
                             width: 236
@@ -324,50 +448,30 @@ Scope {
 
                             onLineChanged: {
                                 face = 1 - face;
-                                (face ? s1 : s0).text = line;
+                                const f = face ? s1 : s0;
+                                f.head = head;
+                                f.tail = tail;
                             }
-                            Component.onCompleted: s0.text = line
+                            Component.onCompleted: {
+                                s0.head = head;
+                                s0.tail = tail;
+                            }
 
-                            Label {
+                            Face {
                                 id: s0
-                                height: 44
-                                size: 14
-                                style: Text.Normal
-                                color: Theme.c.fg2
-                                textFormat: Text.StyledText
-                                opacity: slot.face === 0 ? 1 : 0
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 260
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Theme.curves.ease
-                                    }
-                                }
+                                shown: slot.face === 0
                             }
 
-                            Label {
+                            Face {
                                 id: s1
-                                height: 44
-                                size: 14
-                                style: Text.Normal
-                                color: Theme.c.fg2
-                                textFormat: Text.StyledText
-                                opacity: slot.face === 1 ? 1 : 0
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 260
-                                        easing.type: Easing.BezierSpline
-                                        easing.bezierCurve: Theme.curves.ease
-                                    }
-                                }
+                                shown: slot.face === 1
                             }
                         }
 
-                        Item {
+                        TextButton {
                             anchors.right: bell.left
                             y: 4
-                            width: clearText.implicitWidth + 24
-                            height: 36
+                            text: "Clear all"
                             opacity: Notifs.list.length ? 1 : 0
                             enabled: Notifs.list.length > 0
                             Behavior on opacity {
@@ -377,36 +481,7 @@ Scope {
                                     easing.bezierCurve: Theme.curves.effects
                                 }
                             }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: 8
-                                color: Theme.c.p3
-                                opacity: clearHover.hovered ? 1 : 0
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 150
-                                    }
-                                }
-                            }
-
-                            Label {
-                                id: clearText
-                                anchors.centerIn: parent
-                                size: 14
-                                style: Text.Normal
-                                color: clearHover.hovered ? Theme.c.fg : Theme.c.fg2
-                                text: "Clear all"
-                            }
-
-                            HoverHandler {
-                                id: clearHover
-                                cursorShape: Qt.PointingHandCursor
-                            }
-
-                            TapHandler {
-                                onTapped: Notifs.clear()
-                            }
+                            onPicked: Notifs.clear()
                         }
 
                         IconButton {
@@ -424,7 +499,13 @@ Scope {
                         topPadding: win.menu ? 8 : 2
                         spacing: 4
 
+                        HoverHandler {
+                            onHoveredChanged: if (!hovered)
+                                win.hoverTg = null
+                        }
+
                         Toggle {
+                            id: tgNet
                             name: "Internet"
                             lit: win.menu === "net"
                             onMenu: win.openMenu("net")
@@ -433,10 +514,12 @@ Scope {
                             on: Net.enabled
                             status: Net.kind
                             onFlip: Net.setEnabled(!Net.enabled)
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Internet</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgNet
                         }
 
                         Toggle {
+                            id: tgBt
                             name: "Bluetooth"
                             lit: win.menu === "bt"
                             onMenu: win.openMenu("bt")
@@ -445,10 +528,12 @@ Scope {
                             on: Bt.on
                             status: on ? "On" : "Off"
                             onFlip: Bt.setEnabled(!Bt.on)
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Bluetooth</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgBt
                         }
 
                         Toggle {
+                            id: tgAwake
                             name: "Keep awake"
                             lit: win.menu === "awake"
                             onMenu: win.openMenu("awake")
@@ -457,10 +542,12 @@ Scope {
                             on: KeepAwake.on
                             status: on ? (KeepAwake.until ? "Until " + Qt.formatTime(new Date(KeepAwake.until), "hh:mm") : "On") : "Off"
                             onFlip: KeepAwake.set(!KeepAwake.on, KeepAwake.minutes)
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Keep awake</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgAwake
                         }
 
                         Toggle {
+                            id: tgMic
                             name: "Microphone"
                             lit: win.menu === "mic"
                             onMenu: win.openMenu("mic")
@@ -470,10 +557,12 @@ Scope {
                             status: on ? "On" : "Muted"
                             onFlip: if (Audio.source?.audio)
                                 Audio.source.audio.muted = on
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Microphone</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgMic
                         }
 
                         Toggle {
+                            id: tgSnd
                             name: "Sound"
                             lit: win.menu === "snd"
                             onMenu: win.openMenu("snd")
@@ -483,10 +572,12 @@ Scope {
                             status: on ? "On" : "Muted"
                             onFlip: if (Audio.sink?.audio)
                                 Audio.sink.audio.muted = on
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Sound</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgSnd
                         }
 
                         Toggle {
+                            id: tgNight
                             name: "Night light"
                             lit: win.menu === "night"
                             onMenu: win.openMenu("night")
@@ -495,7 +586,8 @@ Scope {
                             on: Night.on
                             status: on ? "On" : "Off"
                             onFlip: Night.on = !Night.on
-                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Night light</font>&nbsp;&nbsp;" + status : ""
+                            onHoveredChanged: if (hovered)
+                                win.hoverTg = tgNight
                         }
                     }
                 }

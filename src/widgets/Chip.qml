@@ -13,7 +13,6 @@ Rectangle {
     implicitHeight: 30
     radius: 6
     color: hover.hovered ? Theme.c.p4 : Theme.c.p3
-    Behavior on color { ColorAnimation { duration: 150 } }
 
     Label {
         id: label
@@ -30,7 +29,7 @@ Rectangle {
         name: root.glyph
         size: 17
         style: Text.Normal
-        color: hover.hovered ? Theme.c.fg : Theme.c.fg2
+        color: Theme.c.fg2
     }
 
     HoverHandler {

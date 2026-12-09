@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
@@ -52,6 +53,7 @@ Scope {
             readonly property bool paused: !(p?.isPlaying ?? false)
             readonly property real length: p?.length ?? 0
             property real dragAt: -1
+            property real sent: -1
             readonly property real at: dragAt >= 0 ? dragAt : length > 0 ? (p?.position ?? 0) / length : 0
 
             name: "player"
@@ -61,6 +63,20 @@ Scope {
             sheetWidth: 400
             fullH: 120
             onDismissed: ShellState.player = false
+
+            function seek(): void {
+                if (!p || dragAt < 0 || dragAt === sent)
+                    return;
+                sent = dragAt;
+                p.position = dragAt * length;
+            }
+
+            Timer {
+                id: seekGate
+                interval: 100
+                repeat: true
+                onTriggered: win.seek()
+            }
 
             Timer {
                 running: win.open && !win.paused
@@ -76,6 +92,71 @@ Scope {
                 easing.bezierCurve: Theme.curves.effects
             }
 
+            component Marquee: Item {
+                id: mq
+
+                property string text
+                property color color
+                property real size: 15
+                property real weight: 410
+                readonly property bool over: first.implicitWidth > width
+                readonly property bool go: over && win.open
+
+                function sync(): void {
+                    run.stop();
+                    line.x = 0;
+                    if (go)
+                        run.start();
+                }
+
+                width: parent.width
+                clip: true
+                onTextChanged: sync()
+                onGoChanged: sync()
+
+                Row {
+                    id: line
+
+                    height: parent.height
+                    spacing: 20
+
+                    Label {
+                        id: first
+                        height: parent.height
+                        size: mq.size
+                        weight: mq.weight
+                        style: Text.Normal
+                        color: mq.color
+                        text: mq.text
+                    }
+
+                    Label {
+                        visible: mq.over
+                        height: parent.height
+                        size: mq.size
+                        weight: mq.weight
+                        style: Text.Normal
+                        color: mq.color
+                        text: mq.text
+                    }
+                }
+
+                SequentialAnimation {
+                    id: run
+
+                    PauseAnimation { duration: 3000 }
+
+                    NumberAnimation {
+                        target: line
+                        property: "x"
+                        from: 0
+                        to: -(first.implicitWidth + 20)
+                        duration: first.implicitWidth / 30 * 1000
+                        loops: Animation.Infinite
+                    }
+                }
+            }
+
             Item {
                 anchors.fill: parent
                 focus: true
@@ -84,7 +165,7 @@ Scope {
 
                 Item {
                     x: 24
-                    y: 18
+                    y: 22
                     width: 36
                     height: 36
 
@@ -102,12 +183,13 @@ Scope {
                             sourceSize: Qt.size(72, 72)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
-                            visible: !win.paused
                         }
 
                         ShaderEffect {
                             anchors.fill: parent
-                            visible: win.paused
+                            visible: opacity > 0
+                            opacity: win.paused ? 1 : 0
+                            Behavior on opacity { Fx {} }
                             property var source: art
                             fragmentShader: Qt.resolvedUrl("../shaders/grey.frag.qsb")
                         }
@@ -137,38 +219,29 @@ Scope {
 
                 Column {
                     x: 72
-                    y: 18
-                    width: 380 - 72 - controls.width - 8 + 10
-                    height: 36
+                    y: 18 + (44 - 21 - 19.6) / 2
+                    width: 182
 
-                    Label {
-                        width: parent.width
-                        height: 20
-                        style: Text.Normal
+                    Marquee {
+                        height: 21
                         weight: 560
-                        elide: Text.ElideRight
                         text: win.p?.trackTitle ?? ""
                         color: win.paused ? Theme.c.fg2 : Theme.c.fg
-                        Behavior on color { ColorAnimation { duration: 250 } }
+                        Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects } }
                     }
 
-                    Label {
-                        width: parent.width
-                        height: 18
+                    Marquee {
+                        height: 19.6
                         size: 14
-                        style: Text.Normal
-                        elide: Text.ElideRight
                         text: win.p?.trackArtist ?? ""
                         color: Theme.c.fg2
                     }
                 }
 
                 Row {
-                    id: controls
-
                     anchors.right: parent.right
                     anchors.rightMargin: 18
-                    y: 14
+                    y: 18
 
                     Control {
                         glyph: "fast_rewind"
@@ -192,7 +265,7 @@ Scope {
                 Item {
                     x: 24
                     y: 66
-                    width: 370
+                    width: 358
                     height: 44
 
                     readonly property color ink: win.paused ? Theme.c.fg3 : Theme.c.accent
@@ -240,7 +313,7 @@ Scope {
                             width: Math.max(0, (track.width - 4) * (1 - win.at) - 4)
                             height: 4
                             radius: 2
-                            color: Theme.alpha(track.parent.ink, .2)
+                            color: Theme.alpha(track.parent.ink, win.paused ? .22 : .2)
                         }
 
                         MouseArea {
@@ -251,15 +324,25 @@ Scope {
                             function at(x: real): real {
                                 return Math.max(0, Math.min(1, (x - 2) / (track.width - 4)));
                             }
-                            onPressed: e => win.dragAt = at(e.x)
+                            onPressed: e => {
+                                win.dragAt = at(e.x);
+                                win.seek();
+                                seekGate.start();
+                            }
                             onPositionChanged: e => {
                                 if (pressed)
                                     win.dragAt = at(e.x);
                             }
                             onReleased: {
-                                if (win.p && win.dragAt >= 0)
-                                    win.p.position = win.dragAt * win.length;
+                                seekGate.stop();
+                                win.seek();
                                 win.dragAt = -1;
+                                win.sent = -1;
+                            }
+                            onCanceled: {
+                                seekGate.stop();
+                                win.dragAt = -1;
+                                win.sent = -1;
                             }
                         }
                     }
@@ -289,7 +372,8 @@ Scope {
 
         width: big ? 44 : 36
         height: 44
-        opacity: enabled ? 1 : .4
+
+        onGlyphChanged: swap.restart()
 
         Rectangle {
             anchors.centerIn: parent
@@ -298,17 +382,39 @@ Scope {
             radius: 8
             color: Theme.c.p3
             opacity: h.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
+            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
         }
 
-        Icon {
-            anchors.centerIn: parent
-            name: c.glyph
-            size: c.big ? 32 : 24
-            fill: 1
-            style: Text.Normal
-            scale: t.pressed ? .94 : 1
-            Behavior on scale { NumberAnimation { duration: 120 } }
+        Item {
+            id: pop
+
+            property real haze: 0
+
+            anchors.fill: parent
+            layer.enabled: haze > 0
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blurMax: 4
+                blur: pop.haze / 2
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                name: c.glyph
+                size: c.big ? 32 : 24
+                fill: 1
+                style: Text.Normal
+                scale: t.pressed ? .94 : 1
+                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
+            }
+
+            ParallelAnimation {
+                id: swap
+
+                NumberAnimation { target: pop; property: "opacity"; from: 0; to: 1; duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [.15, 0, .225, 1, 1, 1] }
+                NumberAnimation { target: pop; property: "scale"; from: .6; to: 1; duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [.15, 0, .225, 1, 1, 1] }
+                NumberAnimation { target: pop; property: "haze"; from: 1; to: 0; duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [.15, 0, .225, 1, 1, 1] }
+            }
         }
 
         HoverHandler {

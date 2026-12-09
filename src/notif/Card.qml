@@ -31,38 +31,93 @@ Item {
     signal hovered(bool on)
 
     width: 380
-    implicitHeight: body.implicitHeight + 28
+    implicitHeight: (open || !lay ? body.implicitHeight : shut) + 28
     clip: true
     transform: Translate {
-        x: swipe.active ? swipe.activeTranslation.x : root.flung
-        Behavior on x {
-            enabled: !swipe.active
-            NumberAnimation { duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease }
+        x: root.inList ? root.dx : 0
+    }
+    opacity: inList ? fade : 1
+
+    readonly property real lh: 20.3
+    readonly property real fw: inList ? 410 : 400
+    readonly property real shut: 24 + (single ? 1 + lh : Math.min(2, items.length) * (3 + lh))
+    property bool lay: false
+    property real dx: 0
+    property int dir: 1
+    readonly property real fade: Math.max(.15, 1 - Math.abs(dx) / 260)
+
+    onOpenChanged: {
+        if (open) {
+            settle.stop();
+            lay = true;
+        } else {
+            settle.restart();
         }
     }
-    opacity: 1 - Math.min(1, Math.abs(swipe.active ? swipe.activeTranslation.x : flung) / 300)
 
-    property real flung: 0
+    Timer {
+        id: settle
+        interval: 500
+        onTriggered: root.lay = false
+    }
 
     DragHandler {
         id: swipe
         yAxis.enabled: false
         target: null
-        onActiveChanged: {
+        onActiveTranslationChanged: {
             if (active)
+                root.dx = activeTranslation.x;
+        }
+        onActiveChanged: {
+            if (active) {
+                back.stop();
                 return;
-            const dx = activeTranslation.x;
-            if (Math.abs(dx) > 110) {
-                root.flung = dx > 0 ? 420 : -420;
-                gone.start();
             }
+            if (Math.abs(root.dx) > 70) {
+                root.dir = root.dx < 0 ? -1 : 1;
+                if (root.inList)
+                    fling.start();
+                else
+                    Notifs.dismissApp(root.group.app);
+                return;
+            }
+            back.start();
+            if (!hover.hovered)
+                root.hovered(false);
         }
     }
 
-    Timer {
-        id: gone
-        interval: 220
-        onTriggered: Notifs.dismissApp(root.group.app)
+    NumberAnimation {
+        id: back
+        target: root
+        property: "dx"
+        to: 0
+        duration: 200
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.ease
+    }
+
+    ParallelAnimation {
+        id: fling
+        onFinished: Notifs.dismissApp(root.group.app)
+
+        NumberAnimation {
+            target: root
+            property: "dx"
+            to: 440 * root.dir
+            duration: 220
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.ease
+        }
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            to: 0
+            duration: 220
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.ease
+        }
     }
 
     property bool ready: false
@@ -92,14 +147,15 @@ Item {
         anchors.fill: parent
         radius: 8
         color: Theme.c.p2
-        visible: root.inList
-        opacity: hover.hovered ? 1 : 0
-        Behavior on opacity { Fade {} }
+        visible: root.inList && hover.hovered
     }
 
     HoverHandler {
         id: hover
-        onHoveredChanged: root.hovered(hovered)
+        onHoveredChanged: {
+            if (hovered || !swipe.active)
+                root.hovered(hovered);
+        }
     }
 
     Item {
@@ -186,7 +242,7 @@ Item {
                     style: Text.Normal
                     text: root.single ? root.n?.summary ?? "" : root.group.app
                     size: root.single ? 15 : 14
-                    weight: root.single ? 560 : 450
+                    weight: root.single ? 560 : root.fw
                     color: root.single ? Theme.c.fg : Theme.c.fg2
                 }
 
@@ -195,6 +251,7 @@ Item {
                     height: 24
                     style: Text.Normal
                     size: 12
+                    weight: root.fw
                     color: Theme.c.fg3
                     text: N.ago(root.latest.time, Notifs.now)
                 }
@@ -211,8 +268,7 @@ Item {
                     anchors.fill: parent
                     radius: 12
                     color: Theme.c.p3
-                    opacity: chevHover.hovered ? 1 : 0
-                    Behavior on opacity { Fade {} }
+                    visible: chevHover.hovered
                 }
 
                 Row {
@@ -226,6 +282,7 @@ Item {
                         height: 24
                         style: Text.Normal
                         size: 12
+                        weight: root.fw
                         color: chevHover.hovered ? Theme.c.fg : Theme.c.fg3
                         text: root.items.length
                     }
@@ -255,33 +312,51 @@ Item {
         Item {
             visible: root.single
             width: parent.width
-            height: root.open ? full.implicitHeight : 20
+            height: (root.lay ? full.implicitHeight : root.lh) + 1
 
             Label {
+                y: 1
                 width: parent.width
-                height: 20
+                height: root.lh
                 style: Text.Normal
                 size: 14
+                weight: root.fw
                 color: Theme.c.fg2
                 text: (root.n?.body ?? "").replace(/\n/g, " ")
                 elide: Text.ElideRight
+                lineHeight: root.lh
+                lineHeightMode: Text.FixedHeight
+                verticalAlignment: Text.AlignTop
                 opacity: root.open ? 0 : 1
-                Behavior on opacity { Fade {} }
+                Behavior on opacity {
+                    id: shortFade
+                    Fade {
+                        easing.bezierCurve: shortFade.targetValue > 0 ? Theme.curves.effects : Theme.curves.exit
+                    }
+                }
             }
 
             Label {
                 id: full
+                y: 1
+                visible: root.lay
                 width: parent.width
                 style: Text.Normal
                 size: 14
+                weight: root.fw
                 color: Theme.c.fg2
                 text: root.n?.body ?? ""
                 wrapMode: Text.Wrap
-                lineHeight: 20
+                lineHeight: root.lh
                 lineHeightMode: Text.FixedHeight
                 verticalAlignment: Text.AlignTop
                 opacity: root.open ? 1 : 0
-                Behavior on opacity { Fade {} }
+                Behavior on opacity {
+                    id: fullFade
+                    Fade {
+                        easing.bezierCurve: fullFade.targetValue > 0 ? Theme.curves.effects : Theme.curves.exit
+                    }
+                }
             }
         }
 
@@ -299,20 +374,23 @@ Item {
 
                     required property var modelData
                     required property int index
-                    readonly property bool shown: root.open || index < 2
+                    readonly property bool shown: root.lay || index < 2
 
                     width: parent.width
-                    height: shown ? (root.open ? Math.max(20, wrapped.implicitHeight) : 20) : 0
+                    height: shown ? (root.lay ? Math.max(root.lh, wrapped.implicitHeight) : root.lh) : 0
                     visible: height > 0
-                    opacity: shown ? (index === 1 && !root.open ? .5 : 1) : 0
+                    opacity: root.open || index < 2 ? (index === 1 && !root.open ? .5 : 1) : 0
                     Behavior on opacity { Fade {} }
 
                     Label {
                         id: who
-                        height: 20
+                        height: root.lh
                         style: Text.Normal
                         size: 14
                         weight: 560
+                        lineHeight: root.lh
+                        lineHeightMode: Text.FixedHeight
+                        verticalAlignment: Text.AlignTop
                         text: line.modelData.n?.summary ?? ""
                     }
 
@@ -322,12 +400,13 @@ Item {
                         width: parent.width - x
                         style: Text.Normal
                         size: 14
+                        weight: root.fw
                         color: Theme.c.fg2
                         text: (line.modelData.n?.body ?? "").replace(/\n/g, " ")
-                        elide: root.open ? Text.ElideNone : Text.ElideRight
-                        wrapMode: root.open ? Text.Wrap : Text.NoWrap
-                        maximumLineCount: root.open ? 20 : 1
-                        lineHeight: 20
+                        elide: root.lay ? Text.ElideNone : Text.ElideRight
+                        wrapMode: root.lay ? Text.Wrap : Text.NoWrap
+                        maximumLineCount: root.lay ? 20 : 1
+                        lineHeight: root.lh
                         lineHeightMode: Text.FixedHeight
                         verticalAlignment: Text.AlignTop
                     }
@@ -337,9 +416,9 @@ Item {
 
         Item {
             width: parent.width
-            height: root.open ? 42 : 0
+            height: root.lay ? 42 : 0
             opacity: root.open ? 1 : 0
-            visible: opacity > 0
+            visible: root.lay
             Behavior on opacity { Fade {} }
 
             Row {

@@ -100,7 +100,7 @@ Scope {
                     height: 40
                     size: 22
                     style: Text.Normal
-                    name: root.kind === "brightness" ? "light_mode" : root.level <= 0 ? "volume_off" : "volume_up"
+                    name: root.kind === "brightness" ? "light_mode" : "volume_up"
                 }
 
                 Item {

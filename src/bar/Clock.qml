@@ -7,7 +7,9 @@ import "bar.js" as B
 Item {
     id: root
 
-    implicitWidth: label.implicitWidth + 16
+    readonly property var parts: B.clock(clock.date).split(", ")
+
+    implicitWidth: words.implicitWidth + 16
     implicitHeight: 38
 
     SystemClock {
@@ -22,12 +24,38 @@ Item {
         lit: hover.hovered || ShellState.calendar
     }
 
-    Label {
-        id: label
+    Ink {
+        target: day
+        x: words.x + day.x
+    }
+
+    Ink {
+        target: time
+        x: words.x + time.x
+    }
+
+    Row {
+        id: words
         x: 8
         height: 38
-        text: B.clock(clock.date)
+        spacing: 4.2
+
+        Label {
+            id: day
+            height: 38
+            weight: 450
+            text: root.parts[0] + ","
+        }
+
+        Label {
+            id: time
+            height: 38
+            weight: 450
+            text: root.parts[1] ?? ""
+        }
     }
+
+
 
     HoverHandler {
         id: hover

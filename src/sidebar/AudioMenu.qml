@@ -90,7 +90,7 @@ Column {
         Level {
             required property PwNode modelData
             image: root.appIcon(modelData)
-            glyph: "graphic_eq"
+            glyph: "language"
             name: root.appName(modelData)
             value: modelData.audio?.volume ?? 0
             muted: modelData.audio?.muted ?? false

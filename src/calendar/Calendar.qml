@@ -75,14 +75,6 @@ Scope {
                 id: lv
                 property Item grid
                 property Item title
-                onStarted: {
-                    lv.grid.moving = true;
-                    lv.title.moving = true;
-                }
-                onStopped: {
-                    lv.grid.moving = false;
-                    lv.title.moving = false;
-                }
                 NumberAnimation { target: lv.grid; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
                 NumberAnimation { target: lv.grid; property: "dx"; to: -28 * win.dir; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
                 NumberAnimation { target: lv.title; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
@@ -93,14 +85,8 @@ Scope {
                 id: ar
                 property Item grid
                 property Item title
-                onStopped: {
-                    ar.grid.moving = false;
-                    ar.title.moving = false;
-                }
                 ScriptAction {
                     script: {
-                        ar.grid.moving = true;
-                        ar.title.moving = true;
                         ar.grid.opacity = 0;
                         ar.title.opacity = 0;
                         ar.grid.dx = 28 * win.dir;
@@ -124,9 +110,9 @@ Scope {
             component Title: Label {
                 property int which
                 property real dx
-                property bool moving
                 readonly property var page: win.pages[which]
-                renderType: Text.CurveRendering
+                layer.enabled: true
+                layer.smooth: true
                 x: 14 + dx
                 height: 44
                 style: Text.Normal
@@ -139,9 +125,10 @@ Scope {
                 id: pg
                 property int which
                 property real dx
-                property bool moving
                 readonly property var page: win.pages[which]
                 readonly property var cells: page ? C.grid(page.year, page.month, win.today) : []
+                layer.enabled: true
+                layer.smooth: true
                 x: 8 + dx
                 y: 24
                 columns: 7
@@ -169,15 +156,14 @@ Scope {
                             radius: 8
                             color: Theme.c.p3
                             opacity: cellHover.hovered ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 200 } }
+                            Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
                         }
 
                         Label {
                             anchors.fill: parent
-                            renderType: Text.CurveRendering
                             size: 14
                             style: Text.Normal
-                            weight: cell.modelData.today ? 560 : 450
+                            weight: cell.modelData.today ? 560 : 410
                             horizontalAlignment: Text.AlignHCenter
                             color: cell.modelData.out ? Theme.c.fg3 : Theme.c.fg
                             text: cell.modelData.day
@@ -249,6 +235,7 @@ Scope {
                                     id: back
                                     y: 4
                                     height: 28
+                                    pad: 10
                                     text: "Today"
                                     onPicked: win.turn(-win.shift)
                                 }

@@ -32,7 +32,10 @@ Column {
         glyph: "timer"
         name: "Set times"
         checked: !Config.options.nightAuto
-        onPicked: Config.set("nightAuto", false)
+        onPicked: {
+            Config.set("nightAuto", false);
+            Qt.callLater(() => from.forceActiveFocus());
+        }
 
         Row {
             anchors.right: parent.right
@@ -44,6 +47,7 @@ Column {
             Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects } }
 
             TimeField {
+                id: from
                 key: "nightFrom"
             }
 
@@ -87,8 +91,15 @@ Column {
         background: Rectangle {
             radius: 6
             color: Theme.c.p3
-            border.width: parent.activeFocus ? 1 : 0
-            border.color: Theme.c.ring
+            border.width: 1
+            border.color: parent.activeFocus ? Theme.c.ring : Theme.alpha(Theme.c.ring, 0)
+            Behavior on border.color {
+                ColorAnimation {
+                    duration: 200
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curves.ease
+                }
+            }
         }
         onEditingFinished: Config.set(key, text)
     }

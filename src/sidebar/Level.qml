@@ -21,6 +21,12 @@ Item {
     width: parent?.width ?? 380
     height: 44
 
+    component Dim: NumberAnimation {
+        duration: 250
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.effects
+    }
+
     component Fx: ColorAnimation {
         duration: 250
         easing.type: Easing.BezierSpline
@@ -42,7 +48,6 @@ Item {
             radius: 8
             color: Theme.c.p3
             opacity: muteHover.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 150 } }
         }
 
         Icon {
@@ -51,16 +56,37 @@ Item {
             name: root.glyph
             size: 20
             style: Text.Normal
-            color: Theme.c.fg2
+            color: muteHover.hovered && !root.name ? Theme.c.fg : Theme.c.fg2
             opacity: root.muted && root.name ? .45 : 1
+            Behavior on opacity { Dim {} }
         }
 
-        IconImage {
+        ClippingRectangle {
             visible: root.image !== ""
             anchors.centerIn: parent
-            implicitSize: 20
-            source: root.image
+            width: 20
+            height: 20
+            radius: 5
+            color: "transparent"
             opacity: root.muted ? .45 : 1
+            Behavior on opacity { Dim {} }
+
+            Image {
+                id: pic
+                anchors.fill: parent
+                source: root.image
+                sourceSize: Qt.size(40, 40)
+                asynchronous: true
+            }
+
+            ShaderEffect {
+                anchors.fill: parent
+                visible: opacity > 0
+                opacity: root.muted ? 1 : 0
+                Behavior on opacity { Dim {} }
+                property var source: pic
+                fragmentShader: Qt.resolvedUrl("../shaders/grey.frag.qsb")
+            }
         }
 
         HoverHandler {
@@ -94,9 +120,47 @@ Item {
         readonly property real v: Math.max(0, Math.min(1, root.value))
 
         x: root.name ? 46 + 76 + 12 : 46
-        width: root.width - x - 8 - root.valueWidth - 12
+        property bool keyed
+
+        function nudge(v: real): void {
+            root.moved(Math.max(0, Math.min(100, v)) / 100);
+        }
+
+        width: root.width - x - 8 - root.valueWidth - (root.valueWidth > 36 ? 0 : 12)
         y: 10
         height: 24
+        activeFocusOnTab: true
+        Keys.onPressed: e => {
+            const now = Math.round(range.v * 100);
+            const step = ({
+                    [Qt.Key_Right]: 5,
+                    [Qt.Key_Up]: 5,
+                    [Qt.Key_Left]: -5,
+                    [Qt.Key_Down]: -5
+                })[e.key];
+            if (step)
+                nudge(now + step);
+            else if (e.key === Qt.Key_Home)
+                nudge(0);
+            else if (e.key === Qt.Key_End)
+                nudge(100);
+            else
+                return;
+            keyed = true;
+            e.accepted = true;
+        }
+        onActiveFocusChanged: if (!activeFocus)
+            keyed = false
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -4
+            radius: 6
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.c.accent
+            visible: range.activeFocus && (range.keyed || range.focusReason === Qt.TabFocusReason || range.focusReason === Qt.BacktabFocusReason)
+        }
 
         Rectangle {
             y: 10
@@ -134,12 +198,15 @@ Item {
             function at(x: real): real {
                 return Math.max(0, Math.min(1, (x - 2) / (range.width - 4)));
             }
-            onPressed: e => root.moved(at(e.x))
+            onPressed: e => {
+                range.keyed = false;
+                range.forceActiveFocus(Qt.MouseFocusReason);
+                root.moved(at(e.x));
+            }
             onPositionChanged: e => {
                 if (pressed)
                     root.moved(at(e.x));
             }
-            onWheel: e => root.moved(Math.max(0, Math.min(1, range.v + (e.angleDelta.y > 0 ? .05 : -.05))))
         }
     }
 

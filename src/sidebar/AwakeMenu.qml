@@ -23,7 +23,7 @@ Column {
             name: modelData.name
             checked: chosen
             note: chosen ? (KeepAwake.until ? "Until " + Qt.formatTime(new Date(KeepAwake.until), "hh:mm") : "On") : ""
-            onPicked: KeepAwake.set(true, modelData.min)
+            onPicked: KeepAwake.set(!chosen, modelData.min)
         }
     }
 }

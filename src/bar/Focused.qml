@@ -22,16 +22,21 @@ Item {
             return;
         const appChanged = app !== shown.app;
         shown = { title: title, app: app };
+        grow.stop();
+        shrink.stop();
         if (!title) {
-            a.opacity = 0;
-            b.opacity = 0;
-            iconA.opacity = 0;
-            iconB.opacity = 0;
+            for (const it of [a, b, iconA, iconB]) {
+                it.dur = 220;
+                it.opacity = 0;
+            }
+            shrink.start();
             return;
         }
         face = 1 - face;
         const next = face ? b : a, prev = face ? a : b;
         next.text = title;
+        next.dur = 200;
+        prev.dur = 160;
         next.opacity = 1;
         prev.opacity = 0;
         if (appChanged) {
@@ -39,8 +44,59 @@ Item {
             const src = Quickshell.iconPath(entry?.icon ?? app, true);
             const ni = face ? iconB : iconA, pi = face ? iconA : iconB;
             ni.source = src;
+            ni.dur = 200;
+            pi.dur = 160;
             ni.opacity = 1;
             pi.opacity = 0;
+        }
+        growW.to = 26 + Math.min(300, next.implicitWidth);
+        grow.start();
+    }
+
+    property real boxW: 0
+
+    ParallelAnimation {
+        id: grow
+        NumberAnimation {
+            id: growW
+            target: root
+            property: "boxW"
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.dec
+        }
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            to: 1
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.dec
+        }
+    }
+
+    SequentialAnimation {
+        id: shrink
+        PauseAnimation {
+            duration: 80
+        }
+        ParallelAnimation {
+            NumberAnimation {
+                target: root
+                property: "boxW"
+                to: 0
+                duration: 450
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [.4, 0, .2, 1, 1, 1]
+            }
+            NumberAnimation {
+                target: root
+                property: "opacity"
+                to: 0
+                duration: 450
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [.4, 0, .2, 1, 1, 1]
+            }
         }
     }
 
@@ -48,55 +104,68 @@ Item {
     onAppChanged: show()
     Component.onCompleted: show()
 
-    readonly property real textWidth: Math.min(300, (face ? b : a).implicitWidth)
-    implicitWidth: shown.title ? 26 + textWidth : 0
+    implicitWidth: boxW
+    opacity: 0
     implicitHeight: 38
     clip: true
 
-    Behavior on implicitWidth {
-        NumberAnimation {
-            duration: 300
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.curves.dec
-        }
-    }
-
     component Fading: NumberAnimation {
-        duration: 200
         easing.type: Easing.BezierSpline
         easing.bezierCurve: Theme.curves.effects
     }
 
+    Ink {
+        target: iconA
+    }
+
     IconImage {
         id: iconA
+        property int dur: 200
         y: 10
         implicitSize: 18
         opacity: 0
-        Behavior on opacity { Fading {} }
+        Behavior on opacity { Fading { duration: iconA.dur } }
+    }
+
+    Ink {
+        target: iconB
     }
 
     IconImage {
         id: iconB
+        property int dur: 200
         y: 10
         implicitSize: 18
         opacity: 0
-        Behavior on opacity { Fading {} }
+        Behavior on opacity { Fading { duration: iconB.dur } }
+    }
+
+    Ink {
+        target: a
     }
 
     Label {
         id: a
+        property int dur: 200
         x: 26
         height: 38
+        weight: 450
         opacity: 0
-        Behavior on opacity { Fading {} }
+        Behavior on opacity { Fading { duration: a.dur } }
+    }
+
+    Ink {
+        target: b
     }
 
     Label {
         id: b
+        property int dur: 200
         x: 26
         height: 38
+        weight: 450
         opacity: 0
-        Behavior on opacity { Fading {} }
+        Behavior on opacity { Fading { duration: b.dur } }
     }
 
     FadeEnd {

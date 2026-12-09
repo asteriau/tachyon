@@ -10,6 +10,20 @@ Item {
     required property var barWindow
     required property bool atTop
     property bool open: false
+    property bool alive: false
+    property double closedAt: 0
+
+    onOpenChanged: {
+        if (open) {
+            alive = true;
+        } else {
+            closedAt = Date.now();
+            if (flyout.item)
+                flyout.item.leave();
+            else
+                alive = false;
+        }
+    }
     readonly property int count: SystemTray.items.values.length
 
     visible: count > 0
@@ -24,7 +38,12 @@ Item {
         lit: hover.hovered || root.open
     }
 
+    Ink {
+        target: chev
+    }
+
     Icon {
+        id: chev
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -1
         name: "chevron_left"
@@ -45,17 +64,23 @@ Item {
     }
 
     TapHandler {
-        onTapped: root.open = !root.open
+        onTapped: {
+            if (!root.open && Date.now() - root.closedAt < 300)
+                return;
+            root.open = !root.open;
+        }
     }
 
     LazyLoader {
-        active: root.open
+        id: flyout
+        active: root.alive
 
         TrayFlyout {
             anchorItem: root
             barWindow: root.barWindow
             atTop: root.atTop
             onDismissed: root.open = false
+            onGone: if (!root.open) root.alive = false
         }
     }
 }

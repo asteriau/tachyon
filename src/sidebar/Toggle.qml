@@ -25,11 +25,21 @@ Item {
         radius: 8
         color: Theme.c.p2
         opacity: hover.hovered || root.lit ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
+    }
+
+    component Ease: NumberAnimation {
+        duration: 200
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.ease
+    }
+
+    component EaseColor: ColorAnimation {
+        duration: 200
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.ease
     }
 
     Item {
-        id: face
         anchors.fill: parent
 
         Icon {
@@ -42,8 +52,8 @@ Item {
             style: Text.Normal
             name: root.on ? root.onIcon : root.offIcon
             color: root.on ? Theme.c.fg : Theme.c.fg2
-            Behavior on color { ColorAnimation { duration: 200 } }
-            Behavior on fill { NumberAnimation { duration: 200 } }
+            Behavior on color { EaseColor {} }
+            Behavior on fill { Ease {} }
         }
 
         Rectangle {
@@ -53,13 +63,7 @@ Item {
             height: 7
             radius: 3.5
             color: root.on ? Theme.c.accent : Theme.c.dotEmpty
-            Behavior on color { ColorAnimation { duration: 200 } }
-        }
-
-        SequentialAnimation {
-            id: ping
-            NumberAnimation { target: face; property: "scale"; to: .94; duration: 140; easing.type: Easing.OutCubic }
-            NumberAnimation { target: face; property: "scale"; to: 1; duration: 210; easing.type: Easing.OutCubic }
+            Behavior on color { EaseColor {} }
         }
     }
 
@@ -70,12 +74,6 @@ Item {
 
     TapHandler {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onTapped: (p, button) => {
-            ping.restart();
-            if (button === Qt.RightButton)
-                root.menu();
-            else
-                root.flip();
-        }
+        onTapped: (p, button) => button === Qt.RightButton ? root.menu() : root.flip()
     }
 }
