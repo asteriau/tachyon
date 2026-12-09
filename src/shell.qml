@@ -64,10 +64,17 @@ ShellRoot {
         Bar {}
     }
 
+    Variants {
+        model: Config.options.corner ? Screens.list : []
+
+        Corner {}
+    }
+
     Component.onCompleted: {
         void Config.options;
         void Theme.c;
         void Calm;
         void Idle;
+        void Battery;
     }
 }
