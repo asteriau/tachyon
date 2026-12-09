@@ -1,0 +1,37 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.common
+
+Scope {
+    IpcHandler {
+        target: "shell"
+
+        function ping(): string {
+            return "pong";
+        }
+
+        function toggle(name: string): string {
+            return ShellState.toggle(name) ? "ok" : "unknown: " + name;
+        }
+
+        function get(key: string): string {
+            return JSON.stringify(Config.options[key]);
+        }
+    }
+
+    IpcHandler {
+        target: "config"
+
+        function set(key: string, value: string): string {
+            let v;
+            try {
+                v = JSON.parse(value);
+            } catch (e) {
+                v = value;
+            }
+            Config.set(key, v);
+            return JSON.stringify(Config.options[key]);
+        }
+    }
+}
