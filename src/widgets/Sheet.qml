@@ -30,10 +30,16 @@ PanelWindow {
     property real aH: 0
     property real aR: 6
     property real shownH: fullH
+    property real shutW: 0
+    property int growMs: 500
+    property var growCurve: Theme.curves.spatial
+    property int keys: WlrKeyboardFocus.OnDemand
 
     signal dismissed
 
     function shutWidth(): real {
+        if (shutW > 0)
+            return shutW;
         const bar = ShellState.bars.find(b => b.modelData === win.screen);
         const s = bar ? bar.span(win.source) : null;
         if (!s)
@@ -120,7 +126,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "tachyon-" + name
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    WlrLayershell.keyboardFocus: keys
 
     Component.onCompleted: shown = true
     onOpenChanged: {
@@ -134,9 +140,9 @@ PanelWindow {
     Behavior on shownH {
         enabled: win.settled
         NumberAnimation {
-            duration: 500
+            duration: win.growMs
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.curves.spatial
+            easing.bezierCurve: win.growCurve
         }
     }
 
