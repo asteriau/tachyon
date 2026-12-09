@@ -21,7 +21,7 @@ Item {
     readonly property real titleWidth: Math.min(329, label.implicitWidth)
 
     visible: opacity > 0
-    opacity: title !== "" ? 1 : 0
+    opacity: title !== "" && !Recorder.active ? 1 : 0
     Behavior on opacity {
         NumberAnimation {
             duration: 220

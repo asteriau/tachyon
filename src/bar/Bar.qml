@@ -156,5 +156,10 @@ PanelWindow {
         Song {
             id: song
         }
+
+        Rec {
+            barWindow: root
+            atTop: root.atTop
+        }
     }
 }
