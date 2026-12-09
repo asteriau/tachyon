@@ -16,6 +16,7 @@ PanelWindow {
     property real sheetWidth: 400
     property real fullH: 100
     property string name: "sheet"
+    property bool centered: false
     default property alias content: inner.data
     readonly property bool atTop: Config.options.barPos === "top"
     readonly property bool open: want && shown
@@ -25,13 +26,13 @@ PanelWindow {
     signal dismissed
 
     screen: Screens.list.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Screens.list[0]
-    anchors.right: true
+    anchors.right: !centered
     anchors.bottom: !atTop
     anchors.top: atTop
     margins.bottom: 38
     margins.top: 38
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: sheetWidth + 16 + 24
+    implicitWidth: sheetWidth + (centered ? 2 : 1) * (16 + 24)
     implicitHeight: fullH + 24
     color: "transparent"
     WlrLayershell.namespace: "tachyon-" + name
@@ -56,6 +57,9 @@ PanelWindow {
         Region {
             item: shoulder
         }
+        Region {
+            item: shoulder2
+        }
     }
 
     HyprlandFocusGrab {
@@ -70,6 +74,8 @@ PanelWindow {
         color: Theme.light ? Qt.rgba(.08, .08, .08, .14) : Qt.rgba(.04, .04, .04, .45)
         topLeftRadius: sheet.topLeftRadius
         bottomLeftRadius: sheet.bottomLeftRadius
+        topRightRadius: sheet.topRightRadius
+        bottomRightRadius: sheet.bottomRightRadius
         opacity: sheet.height > 2 ? 1 : 0
     }
 
@@ -78,13 +84,15 @@ PanelWindow {
 
         readonly property real r: 6 + 10 * Math.min(1, height / Math.max(1, win.fullH))
 
-        anchors.right: parent.right
+        x: win.centered ? (parent.width - width) / 2 : parent.width - width
         y: win.atTop ? 0 : parent.height - height
         width: win.open ? win.sheetWidth : win.from
         height: win.open ? win.fullH : 0
         color: Theme.c.bg
         topLeftRadius: win.atTop ? 0 : r
         bottomLeftRadius: win.atTop ? r : 0
+        topRightRadius: win.centered && !win.atTop ? r : 0
+        bottomRightRadius: win.centered && win.atTop ? r : 0
         clip: true
 
         Behavior on width { NumberAnimation { duration: win.open ? 400 : 200; easing.type: Easing.BezierSpline; easing.bezierCurve: win.open ? Theme.curves.dec : Theme.curves.acc } }
@@ -92,7 +100,7 @@ PanelWindow {
 
         Item {
             id: inner
-            anchors.right: parent.right
+            x: win.centered ? (parent.width - width) / 2 : parent.width - width
             y: win.atTop ? 0 : parent.height - height
             width: win.sheetWidth
             height: win.fullH
@@ -125,6 +133,35 @@ PanelWindow {
                 radiusX: shoulder.s
                 radiusY: shoulder.s
                 direction: win.atTop ? PathArc.Counterclockwise : PathArc.Clockwise
+            }
+        }
+    }
+
+    Shape {
+        id: shoulder2
+
+        readonly property real s: sheet.r
+
+        x: sheet.x + sheet.width
+        y: win.atTop ? 0 : parent.height - s
+        width: s
+        height: s
+        visible: win.centered && sheet.height > 0
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: Theme.c.bg
+            strokeColor: "transparent"
+            startX: shoulder2.s
+            startY: win.atTop ? 0 : shoulder2.s
+            PathLine { x: 0; y: win.atTop ? 0 : shoulder2.s }
+            PathLine { x: 0; y: win.atTop ? shoulder2.s : 0 }
+            PathArc {
+                x: shoulder2.s
+                y: win.atTop ? 0 : shoulder2.s
+                radiusX: shoulder2.s
+                radiusY: shoulder2.s
+                direction: win.atTop ? PathArc.Clockwise : PathArc.Counterclockwise
             }
         }
     }

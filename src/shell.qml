@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.common
 import qs.bar
+import qs.calendar
 import qs.core
 import qs.notif
 import qs.osd
@@ -18,6 +19,8 @@ ShellRoot {
     Popups {}
 
     Sidebar {}
+
+    Calendar {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
