@@ -13,13 +13,17 @@ Scope {
 
     property bool loaded: false
 
+    Timer {
+        running: true
+        interval: 800
+        onTriggered: root.loaded = true
+    }
+
     Connections {
         target: ShellState
         function onPlayerChanged() {
             if (ShellState.player)
                 root.loaded = true;
-            else
-                unload.restart();
         }
     }
 
@@ -29,12 +33,6 @@ Scope {
             if (!Players.active)
                 ShellState.player = false;
         }
-    }
-
-    Timer {
-        id: unload
-        interval: 260
-        onTriggered: if (!ShellState.player) root.loaded = false
     }
 
     function time(s: real): string {

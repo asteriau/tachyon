@@ -10,20 +10,18 @@ Scope {
 
     property bool loaded: false
 
+    Timer {
+        running: true
+        interval: 800
+        onTriggered: root.loaded = true
+    }
+
     Connections {
         target: ShellState
         function onCalendarChanged() {
             if (ShellState.calendar)
                 root.loaded = true;
-            else
-                unload.restart();
         }
-    }
-
-    Timer {
-        id: unload
-        interval: 260
-        onTriggered: if (!ShellState.calendar) root.loaded = false
     }
 
     LazyLoader {
@@ -42,6 +40,8 @@ Scope {
             sheetWidth: 312
             fullH: body.implicitHeight + 4
             onDismissed: ShellState.calendar = false
+            onVisibleChanged: if (!visible)
+                shift = 0
 
             property int face: 0
             property var pages: [C.shift(new Date().getFullYear(), new Date().getMonth(), 0), null]

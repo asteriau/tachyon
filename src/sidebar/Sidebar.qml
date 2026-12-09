@@ -13,6 +13,12 @@ Scope {
 
     property bool loaded: false
 
+    Timer {
+        running: true
+        interval: 800
+        onTriggered: root.loaded = true
+    }
+
     component Face: Row {
         property string head
         property string tail
@@ -49,16 +55,7 @@ Scope {
         function onSidebarChanged() {
             if (ShellState.sidebar)
                 root.loaded = true;
-            else
-                unload.restart();
         }
-    }
-
-    Timer {
-        id: unload
-        interval: 260
-        onTriggered: if (!ShellState.sidebar)
-            root.loaded = false
     }
 
     LazyLoader {
@@ -86,6 +83,8 @@ Scope {
             property real fresh: 1
 
             onMenuChanged: swap.restart()
+            onVisibleChanged: if (!visible)
+                menu = ""
 
             SequentialAnimation {
                 id: swap

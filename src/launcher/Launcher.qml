@@ -14,6 +14,12 @@ Scope {
     id: root
 
     property bool loaded: false
+
+    Timer {
+        running: true
+        interval: 800
+        onTriggered: root.loaded = true
+    }
     property string toast: ""
     property string pending: ""
 
@@ -55,18 +61,9 @@ Scope {
         target: ShellState
         function onLauncherChanged() {
             if (ShellState.launcher) {
-                unload.stop();
                 root.loaded = true;
-            } else {
-                unload.restart();
             }
         }
-    }
-
-    Timer {
-        id: unload
-        interval: 260
-        onTriggered: if (!ShellState.launcher) root.loaded = false
     }
 
     LazyLoader {

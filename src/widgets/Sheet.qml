@@ -126,6 +126,7 @@ PanelWindow {
     implicitWidth: sheetWidth + (centered ? 2 : 1) * (16 + 24)
     implicitHeight: (screen?.height ?? 1080) - 38
     color: "transparent"
+    visible: want || t > 0 || gate.running || inAnim.running || outAnim.running
     WlrLayershell.namespace: "tachyon-" + name
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.keyboardFocus: keys
