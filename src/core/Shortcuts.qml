@@ -41,7 +41,7 @@ Scope {
     }
 
     Variants {
-        model: ["launcher", "clipboard", "sidebar", "session", "cheatsheet", "region", "record", "lock", "settings", "reload"]
+        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "lock", "settings", "reload"]
 
         GlobalShortcut {
             required property string modelData
