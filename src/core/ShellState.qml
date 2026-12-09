@@ -18,6 +18,7 @@ Singleton {
 
     property string launcherQuery: ""
     property string launcherTab: "apps"
+    property string regionMode: "copy"
     onLauncherChanged: if (!launcher) launcherQuery = ""
 
     readonly property var popups: ["launcher", "sidebar", "session", "cheatsheet", "region", "calendar", "player"]

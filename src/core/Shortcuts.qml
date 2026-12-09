@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.common
+import qs.services
 
 Scope {
     id: root
@@ -16,7 +17,16 @@ Scope {
             ShellState.launcherTab = "apps";
             ShellState.toggle("launcher");
             break;
+        case "region":
+            ShellState.regionMode = "copy";
+            ShellState.toggle("region");
+            break;
         case "record":
+            if (Recorder.active) {
+                Recorder.stop();
+                break;
+            }
+            ShellState.regionMode = "rec";
             ShellState.toggle("region");
             break;
         case "settings":
