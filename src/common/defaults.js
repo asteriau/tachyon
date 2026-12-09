@@ -45,7 +45,8 @@ var schema = {
     nightFrom: { def: "19:00", kind: "time" },
     nightTo: { def: "06:30", kind: "time" },
     nightWarmth: { def: 55, kind: "int", min: 0, max: 100, step: 1 },
-    flash: { def: false, kind: "bool" }
+    flash: { def: false, kind: "bool" },
+    taskManager: { def: "", kind: "string" }
 };
 
 var timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
