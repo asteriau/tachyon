@@ -15,6 +15,10 @@ Scope {
             return ShellState.toggle(name) ? "ok" : "unknown: " + name;
         }
 
+        function open(name: string): string {
+            return name === "lock" || ShellState.popups.indexOf(name) !== -1 ? String(ShellState[name]) : "unknown: " + name;
+        }
+
         function get(key: string): string {
             return JSON.stringify(Config.options[key]);
         }

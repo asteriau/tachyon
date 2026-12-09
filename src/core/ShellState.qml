@@ -19,7 +19,7 @@ Singleton {
 
     function toggle(name: string): bool {
         if (name === "lock") {
-            lock = !lock;
+            lock = true;
             return true;
         }
         if (popups.indexOf(name) === -1)

@@ -17,7 +17,7 @@ Scope {
             ShellState.toggle("region");
             break;
         case "settings":
-            Quickshell.execDetached(["tachyon", "settings"]);
+            Quickshell.execDetached([Quickshell.env("TACHYON_BIN") || "tachyon", "settings"]);
             break;
         case "reload":
             Quickshell.reload(false);
