@@ -10,12 +10,14 @@ Singleton {
     property bool session: false
     property bool cheatsheet: false
     property bool region: false
+    property bool calendar: false
+    property bool player: false
     property bool lock: false
 
     property string launcherQuery: ""
     onLauncherChanged: if (!launcher) launcherQuery = ""
 
-    readonly property var popups: ["launcher", "sidebar", "session", "cheatsheet", "region"]
+    readonly property var popups: ["launcher", "sidebar", "session", "cheatsheet", "region", "calendar", "player"]
 
     function toggle(name: string): bool {
         if (name === "lock") {
