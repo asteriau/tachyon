@@ -110,6 +110,10 @@ PanelWindow {
                 onWheel: e => Audio.step(e.angleDelta.y > 0 ? .05 : -.05)
             }
 
+            TapHandler {
+                onTapped: ShellState.toggle("sidebar")
+            }
+
             Row {
                 anchors.right: parent.right
                 anchors.rightMargin: 12

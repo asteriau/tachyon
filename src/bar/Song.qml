@@ -106,7 +106,13 @@ Item {
         }
 
         TapHandler {
-            onTapped: ShellState.toggle("player")
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onTapped: (p, button) => {
+                if (button === Qt.RightButton)
+                    root.player?.next();
+                else
+                    ShellState.toggle("player");
+            }
         }
     }
 }

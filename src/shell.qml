@@ -6,6 +6,7 @@ import qs.calendar
 import qs.core
 import qs.notif
 import qs.osd
+import qs.player
 import qs.services
 import qs.sidebar
 import "bar/bar.js" as B
@@ -21,6 +22,8 @@ ShellRoot {
     Sidebar {}
 
     Calendar {}
+
+    Player {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
