@@ -8,10 +8,12 @@ Singleton {
 
     property bool on: false
     property real until: 0
+    property int minutes: 0
 
-    function set(v: bool, minutes: int): void {
+    function set(v: bool, mins: int): void {
         on = v;
-        until = v && minutes > 0 ? Date.now() + minutes * 60000 : 0;
+        minutes = mins;
+        until = v && mins > 0 ? Date.now() + mins * 60000 : 0;
     }
 
     Timer {
