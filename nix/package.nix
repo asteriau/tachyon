@@ -13,6 +13,7 @@
   hyprpicker,
   grim,
   wf-recorder,
+  libnotify,
   xdg-utils,
   unicode-emoji,
   quickshell,
@@ -92,6 +93,7 @@ stdenvNoCC.mkDerivation {
             hyprpicker
             grim
             wf-recorder
+            libnotify
             xdg-utils
           ]
           ++ extraRuntimeInputs
