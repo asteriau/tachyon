@@ -16,22 +16,33 @@ Singleton {
             return;
         const raw = Object.assign({}, options);
         raw[key] = value;
-        apply(D.validate(raw));
-        file.setText(JSON.stringify(options, null, 2) + "\n");
+        if (!apply(D.validate(raw)))
+            return;
+        const custom = {};
+        for (const k in options)
+            if (JSON.stringify(options[k]) !== JSON.stringify(D.schema[k].def))
+                custom[k] = options[k];
+        file.setText(JSON.stringify(custom, null, 2) + "\n");
     }
 
-    function apply(next: var): void {
+    function apply(next: var): bool {
         const prev = options;
+        const diff = Object.keys(next).filter(k => JSON.stringify(prev[k]) !== JSON.stringify(next[k]));
+        if (!diff.length)
+            return false;
         options = next;
-        for (const k in next)
-            if (JSON.stringify(prev[k]) !== JSON.stringify(next[k]))
-                changed(k);
+        for (const k of diff)
+            changed(k);
+        return true;
     }
 
     function parse(): void {
+        const text = file.text();
+        if (!text.trim())
+            return;
         let raw;
         try {
-            raw = JSON.parse(file.text());
+            raw = JSON.parse(text);
         } catch (e) {
             console.warn("tachyon: " + Paths.configFile + " isn't valid JSON, ignoring it: " + e.message);
             return;
@@ -42,6 +53,7 @@ Singleton {
     FileView {
         id: file
         path: Paths.configFile
+        blockLoading: true
         watchChanges: true
         atomicWrites: true
         printErrors: false
@@ -49,11 +61,9 @@ Singleton {
         onLoaded: root.parse()
         onLoadFailed: err => {
             if (err === FileViewError.FileNotFound)
-                setText(JSON.stringify(root.options, null, 2) + "\n");
-        }
-        onSaved: {
-            watchChanges = false;
-            watchChanges = true;
+                root.apply(D.validate({}));
         }
     }
+
+    Component.onCompleted: parse()
 }

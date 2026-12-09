@@ -38,6 +38,7 @@ stdenvNoCC.mkDerivation {
     cat > $out/libexec/tachyon <<SH
     #!${stdenvNoCC.shell}
     share=$out/share/tachyon
+    mkdir -p "\''${XDG_CONFIG_HOME:-\$HOME/.config}/tachyon"
     case "\''${1-}" in
       settings)
         shift
@@ -51,6 +52,7 @@ stdenvNoCC.mkDerivation {
     makeWrapper $out/libexec/tachyon $out/bin/tachyon \
       --set FONTCONFIG_FILE ${fontsConf} \
       --set TACHYON_SHARE $out/share/tachyon \
+      --set TACHYON_BIN $out/bin/tachyon \
       --prefix PATH : ${lib.makeBinPath extraRuntimeInputs}
 
     runHook postInstall
