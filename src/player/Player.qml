@@ -53,6 +53,51 @@ Scope {
             readonly property bool paused: !(p?.isPlaying ?? false)
             readonly property real length: p?.length ?? 0
             property real dragAt: -1
+            readonly property string title: p?.trackTitle ?? ""
+            readonly property string artist: p?.trackArtist ?? ""
+            readonly property string artUrl: p?.trackArtUrl ?? ""
+            property string shownTitle: title
+            property string shownArtist: artist
+            property real words: 1
+
+            onTitleChanged: {
+                if (shownTitle === "" || !shown) {
+                    swap.stop();
+                    words = 1;
+                    shownTitle = title;
+                    shownArtist = artist;
+                } else {
+                    swap.restart();
+                }
+            }
+            onArtistChanged: if (!swap.running && title === shownTitle) shownArtist = artist
+            onArtUrlChanged: covers.show(artUrl)
+
+            SequentialAnimation {
+                id: swap
+                NumberAnimation {
+                    target: win
+                    property: "words"
+                    to: 0
+                    duration: 110
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curves.exit
+                }
+                ScriptAction {
+                    script: {
+                        win.shownTitle = win.title;
+                        win.shownArtist = win.artist;
+                    }
+                }
+                NumberAnimation {
+                    target: win
+                    property: "words"
+                    to: 1
+                    duration: 220
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curves.effects
+                }
+            }
             property real sent: -1
             readonly property real at: dragAt >= 0 ? dragAt : length > 0 ? (p?.position ?? 0) / length : 0
 
@@ -176,13 +221,69 @@ Scope {
                         opacity: win.paused ? .45 : 1
                         Behavior on opacity { Fx {} }
 
-                        Image {
-                            id: art
+                        Item {
+                            id: covers
+
+                            property int front: 0
+
+                            function show(url: string): void {
+                                const top = front === 0 ? coverA : coverB;
+                                const back = front === 0 ? coverB : coverA;
+                                if (top.source.toString() === url)
+                                    return;
+                                if (!win.shown || top.source.toString() === "") {
+                                    fade.stop();
+                                    top.source = url;
+                                    top.opacity = 1;
+                                    back.opacity = 0;
+                                    return;
+                                }
+                                back.opacity = 0;
+                                back.z = 1;
+                                top.z = 0;
+                                back.source = url;
+                                front = 1 - front;
+                                if (back.status === Image.Ready)
+                                    fade.begin(back);
+                            }
+
                             anchors.fill: parent
-                            source: win.p?.trackArtUrl ?? ""
-                            sourceSize: Qt.size(72, 72)
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
+                            Component.onCompleted: coverA.source = win.artUrl
+
+                            component Cover: Image {
+                                anchors.fill: parent
+                                sourceSize: Qt.size(72, 72)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                onStatusChanged: if (status === Image.Ready && z === 1 && opacity === 0) fade.begin(this)
+                            }
+
+                            Cover {
+                                id: coverA
+                                z: 1
+                            }
+
+                            Cover {
+                                id: coverB
+                                opacity: 0
+                            }
+
+                            NumberAnimation {
+                                id: fade
+
+                                function begin(it: Item): void {
+                                    stop();
+                                    target = it;
+                                    start();
+                                }
+
+                                property: "opacity"
+                                from: 0
+                                to: 1
+                                duration: 320
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theme.curves.effects
+                            }
                         }
 
                         ShaderEffect {
@@ -190,7 +291,10 @@ Scope {
                             visible: opacity > 0
                             opacity: win.paused ? 1 : 0
                             Behavior on opacity { Fx {} }
-                            property var source: art
+                            property var source: ShaderEffectSource {
+                                sourceItem: covers
+                                hideSource: false
+                            }
                             fragmentShader: Qt.resolvedUrl("../shaders/grey.frag.qsb")
                         }
                     }
@@ -225,7 +329,8 @@ Scope {
                     Marquee {
                         height: 21
                         weight: 560
-                        text: win.p?.trackTitle ?? ""
+                        text: win.shownTitle
+                        opacity: win.words
                         color: win.paused ? Theme.c.fg2 : Theme.c.fg
                         Behavior on color { ColorAnimation { duration: 250; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects } }
                     }
@@ -233,7 +338,8 @@ Scope {
                     Marquee {
                         height: 19.6
                         size: 14
-                        text: win.p?.trackArtist ?? ""
+                        text: win.shownArtist
+                        opacity: win.words
                         color: Theme.c.fg2
                     }
                 }
