@@ -6,6 +6,7 @@ import qs.calendar
 import qs.core
 import qs.desktop
 import qs.launcher
+import qs.lock
 import qs.notif
 import qs.osd
 import qs.player
@@ -44,6 +45,8 @@ ShellRoot {
 
     Reload {}
 
+    Lock {}
+
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
 
@@ -54,5 +57,6 @@ ShellRoot {
         void Config.options;
         void Theme.c;
         void Calm;
+        void Idle;
     }
 }
