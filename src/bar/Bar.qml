@@ -111,10 +111,14 @@ PanelWindow {
             }
 
             TapHandler {
-                onTapped: ShellState.toggle("sidebar")
+                onTapped: p => {
+                    if (p.position.x < ends.x)
+                        ShellState.toggle("sidebar");
+                }
             }
 
             Row {
+                id: ends
                 anchors.right: parent.right
                 anchors.rightMargin: 12
                 height: 38
