@@ -125,8 +125,8 @@ Scope {
                 property int which
                 property real dx
                 property bool moving
-                layer.enabled: moving
                 readonly property var page: win.pages[which]
+                renderType: Text.CurveRendering
                 x: 14 + dx
                 height: 44
                 style: Text.Normal
@@ -142,7 +142,6 @@ Scope {
                 property bool moving
                 readonly property var page: win.pages[which]
                 readonly property var cells: page ? C.grid(page.year, page.month, win.today) : []
-                layer.enabled: moving
                 x: 8 + dx
                 y: 24
                 columns: 7
@@ -175,6 +174,7 @@ Scope {
 
                         Label {
                             anchors.fill: parent
+                            renderType: Text.CurveRendering
                             size: 14
                             style: Text.Normal
                             weight: cell.modelData.today ? 560 : 450
@@ -243,9 +243,7 @@ Scope {
                             Item {
                                 width: back.implicitWidth + 4
                                 height: 36
-                                opacity: win.shift ? 1 : 0
-                                visible: opacity > 0
-                                Behavior on opacity { NumberAnimation { duration: 200 } }
+                                visible: win.shift !== 0
 
                                 TextButton {
                                     id: back
