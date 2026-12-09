@@ -7,6 +7,12 @@
   brightnessctl,
   ddcutil,
   hyprsunset,
+  cliphist,
+  wl-clipboard,
+  libqalculate,
+  hyprpicker,
+  xdg-utils,
+  unicode-emoji,
   quickshell,
   fonts,
   extraRuntimeInputs ? [ ],
@@ -43,6 +49,8 @@ stdenvNoCC.mkDerivation {
     for f in src/shaders/*.frag; do
       qsb --qt6 -o "$f.qsb" "$f"
     done
+    awk -F'; fully-qualified *# ' 'NF == 2 && $2 !~ /skin tone/ { split($2, a, " "); e = a[1]; sub(/^[^ ]+ E[0-9.]+ /, "", $2); print e "\t" $2 }' \
+      ${unicode-emoji}/share/unicode/emoji/emoji-test.txt > src/launcher/emoji.tsv
     runHook postBuild
   '';
 
@@ -76,6 +84,11 @@ stdenvNoCC.mkDerivation {
             brightnessctl
             ddcutil
             hyprsunset
+            cliphist
+            wl-clipboard
+            libqalculate
+            hyprpicker
+            xdg-utils
           ]
           ++ extraRuntimeInputs
         )
