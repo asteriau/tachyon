@@ -4,6 +4,7 @@ import qs.common
 import qs.bar
 import qs.calendar
 import qs.core
+import qs.desktop
 import qs.notif
 import qs.osd
 import qs.player
@@ -14,6 +15,12 @@ import "bar/bar.js" as B
 ShellRoot {
     Shortcuts {}
     Ipc {}
+
+    Variants {
+        model: Config.options.wallpaper ? Screens.list : []
+
+        Wallpaper {}
+    }
 
     Osd {}
 
