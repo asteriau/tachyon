@@ -11,6 +11,7 @@ import qs.notif
 import qs.osd
 import qs.player
 import qs.polkit
+import qs.region
 import qs.reload
 import qs.services
 import qs.session
@@ -18,8 +19,13 @@ import qs.sidebar
 import "bar/bar.js" as B
 
 ShellRoot {
-    Shortcuts {}
-    Ipc {}
+    Shortcuts {
+        id: shortcuts
+    }
+
+    Ipc {
+        shortcuts: shortcuts
+    }
 
     Variants {
         model: Config.options.wallpaper ? Screens.list : []
@@ -46,6 +52,8 @@ ShellRoot {
     Reload {}
 
     Lock {}
+
+    Region {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))

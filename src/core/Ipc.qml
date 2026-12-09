@@ -4,6 +4,10 @@ import Quickshell.Io
 import qs.common
 
 Scope {
+    id: root
+
+    required property var shortcuts
+
     IpcHandler {
         target: "shell"
 
@@ -17,6 +21,11 @@ Scope {
 
         function open(name: string): string {
             return name === "lock" || ShellState.popups.indexOf(name) !== -1 ? String(ShellState[name]) : "unknown: " + name;
+        }
+
+        function press(name: string): string {
+            root.shortcuts.run(name);
+            return "ok";
         }
 
         function reload(): string {
