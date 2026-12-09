@@ -9,9 +9,12 @@ Scope {
     function run(name: string): void {
         switch (name) {
         case "clipboard":
+            ShellState.launcherTab = "clip";
             ShellState.toggle("launcher");
-            if (ShellState.launcher)
-                ShellState.launcherQuery = Config.options.prefixes.clipboard;
+            break;
+        case "launcher":
+            ShellState.launcherTab = "apps";
+            ShellState.toggle("launcher");
             break;
         case "record":
             ShellState.toggle("region");

@@ -38,4 +38,24 @@ Scope {
             return JSON.stringify(Config.options[key]);
         }
     }
+
+    IpcHandler {
+        target: "launcher"
+
+        function search(query: string): string {
+            ShellState.launcherTab = "apps";
+            ShellState.launcherQuery = query;
+            if (!ShellState.launcher)
+                ShellState.toggle("launcher");
+            return "ok";
+        }
+
+        function clipboard(query: string): string {
+            ShellState.launcherTab = "clip";
+            ShellState.launcherQuery = query;
+            if (!ShellState.launcher)
+                ShellState.toggle("launcher");
+            return "ok";
+        }
+    }
 }

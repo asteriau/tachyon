@@ -17,6 +17,7 @@ Singleton {
     property bool lock: false
 
     property string launcherQuery: ""
+    property string launcherTab: "apps"
     onLauncherChanged: if (!launcher) launcherQuery = ""
 
     readonly property var popups: ["launcher", "sidebar", "session", "cheatsheet", "region", "calendar", "player"]

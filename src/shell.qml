@@ -5,6 +5,7 @@ import qs.bar
 import qs.calendar
 import qs.core
 import qs.desktop
+import qs.launcher
 import qs.notif
 import qs.osd
 import qs.player
@@ -31,6 +32,8 @@ ShellRoot {
     Calendar {}
 
     Player {}
+
+    Launcher {}
 
     Variants {
         model: Screens.list.filter(s => B.onScreen(s.name, Config.options.barSome, Config.options.barMons))
