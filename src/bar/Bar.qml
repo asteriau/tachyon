@@ -127,6 +127,9 @@ PanelWindow {
 
             TapHandler {
                 onTapped: p => {
+                    const at = song.pill.mapFromItem(right, p.position.x, p.position.y);
+                    if (song.visible && at.x >= 0 && at.x <= song.pill.width)
+                        return;
                     if (p.position.x < ends.x)
                         ShellState.toggle("sidebar");
                 }
