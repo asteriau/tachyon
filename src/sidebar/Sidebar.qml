@@ -1,10 +1,6 @@
 import QtQuick
-import QtQuick.Effects
-import QtQuick.Shapes
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.common
 import qs.core
 import qs.notif
@@ -30,49 +26,38 @@ Scope {
     Timer {
         id: unload
         interval: 260
-        onTriggered: if (!ShellState.sidebar) root.loaded = false
+        onTriggered: if (!ShellState.sidebar)
+            root.loaded = false
     }
 
     LazyLoader {
         active: root.loaded
 
-        PanelWindow {
+        Sheet {
             id: win
 
-            readonly property bool atTop: Config.options.barPos === "top"
-            readonly property bool open: ShellState.sidebar && shown
-            property bool shown: false
             property string hoverName: ""
+            property string menu: ""
+            readonly property var titles: ({
+                    net: "Internet",
+                    bt: "Bluetooth",
+                    awake: "Keep awake",
+                    mic: "Microphone",
+                    snd: "Sound",
+                    night: "Night light"
+                })
             readonly property int uptime: up.seconds
 
-            screen: Screens.list.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Screens.list[0]
-            anchors.right: true
-            anchors.bottom: !atTop
-            anchors.top: atTop
-            margins.bottom: 38
-            margins.top: 38
-            exclusionMode: ExclusionMode.Ignore
-            implicitWidth: 400 + 16 + 24
-            implicitHeight: content.implicitHeight + 20 + 24
-            color: "transparent"
-            WlrLayershell.namespace: "tachyon-sidebar"
-            WlrLayershell.layer: WlrLayer.Top
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-
-            Component.onCompleted: shown = true
-
-            mask: Region {
-                item: sheet
-                Region {
-                    item: shoulder
-                }
+            function openMenu(id: string): void {
+                menu = menu === id ? "" : id;
             }
 
-            HyprlandFocusGrab {
-                active: win.open
-                windows: [win].concat(ShellState.bars)
-                onCleared: ShellState.sidebar = false
-            }
+            name: "sidebar"
+            want: ShellState.sidebar
+            from: 60
+            sheetWidth: 400
+            fullH: content.implicitHeight + 20
+            onDismissed: ShellState.sidebar = false
 
             QtObject {
                 id: up
@@ -97,324 +82,423 @@ Scope {
                 }
             }
 
-            readonly property real fullH: content.implicitHeight + 20
+            Item {
+                anchors.fill: parent
+                focus: true
+                Keys.onEscapePressed: {
+                    if (win.menu)
+                        win.menu = "";
+                    else
+                        ShellState.sidebar = false;
+                }
 
-            RectangularShadow {
-                anchors.fill: sheet
-                blur: 18
-                color: Theme.light ? Qt.rgba(.08, .08, .08, .14) : Qt.rgba(.04, .04, .04, .45)
-                topLeftRadius: sheet.topLeftRadius
-                bottomLeftRadius: sheet.bottomLeftRadius
-                opacity: sheet.height > 2 ? 1 : 0
-            }
+                Column {
+                    id: content
 
-            Rectangle {
-                id: sheet
+                    x: 10
+                    y: 10
+                    width: 380
 
-                readonly property real r: 6 + 10 * Math.min(1, height / Math.max(1, win.fullH))
+                    Item {
+                        visible: win.menu !== ""
+                        width: parent.width
+                        height: 44
 
-                anchors.right: parent.right
-                y: win.atTop ? 0 : parent.height - height
-                width: win.open ? 400 : 60
-                height: win.open ? win.fullH : 0
-                color: Theme.c.bg
-                topLeftRadius: win.atTop ? 0 : r
-                bottomLeftRadius: win.atTop ? r : 0
-                clip: true
+                        Label {
+                            x: 14
+                            height: 44
+                            style: Text.Normal
+                            weight: 560
+                            text: win.titles[win.menu] ?? ""
+                        }
 
-                Behavior on width { NumberAnimation { duration: win.open ? 400 : 200; easing.type: Easing.BezierSpline; easing.bezierCurve: win.open ? Theme.curves.dec : Theme.curves.acc } }
-                Behavior on height { NumberAnimation { duration: win.open ? 400 : 200; easing.type: Easing.BezierSpline; easing.bezierCurve: win.open ? Theme.curves.dec : Theme.curves.acc } }
+                        IconButton {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            y: 4
+                            glyph: "close"
+                            onPicked: win.menu = ""
+                        }
+                    }
 
-                Item {
-                    anchors.right: parent.right
-                    y: win.atTop ? 0 : parent.height - height
-                    width: 400
-                    height: win.fullH
-                    focus: true
-                    Keys.onEscapePressed: ShellState.sidebar = false
+                    Flickable {
+                        visible: win.menu !== ""
+                        width: parent.width
+                        height: Math.min(460, menuBody.implicitHeight) + 10
+                        contentHeight: menuBody.implicitHeight
+                        topMargin: 2
+                        clip: true
+                        boundsBehavior: Flickable.StopAtBounds
 
-                    Column {
-                        id: content
+                        Loader {
+                            id: menuBody
+                            width: 380
+                            sourceComponent: ({
+                                    net: netMenu,
+                                    bt: btMenu,
+                                    awake: awakeMenu,
+                                    mic: micMenu,
+                                    snd: sndMenu,
+                                    night: nightMenu
+                                })[win.menu] ?? null
+                        }
+                    }
 
-                        x: 10
-                        y: 10
-                        width: 380
+                    Item {
+                        visible: win.menu === ""
+                        width: parent.width
+                        height: 44
+
+                        Label {
+                            x: 14
+                            height: 44
+                            style: Text.Normal
+                            color: Theme.c.fg2
+                            text: N.uptime(win.uptime)
+                        }
+
+                        IconButton {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            y: 4
+                            glyph: "settings"
+                            onPicked: {
+                                ShellState.sidebar = false;
+                                Quickshell.execDetached([Quickshell.env("TACHYON_BIN") || "tachyon", "settings"]);
+                            }
+                        }
+                    }
+
+                    Item {
+                        visible: win.menu === ""
+                        width: parent.width
+                        height: list.count ? list.height + 8 : 0
+
+                        ListView {
+                            id: list
+
+                            y: 2
+                            width: parent.width
+                            height: Math.min(292, contentHeight)
+                            spacing: 2
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            model: Keyed {
+                                id: keys
+                            }
+
+                            Connections {
+                                target: Notifs
+                                function onGroupsChanged() {
+                                    keys.sync(Notifs.groups.map(g => g.app));
+                                }
+                            }
+                            Component.onCompleted: keys.sync(Notifs.groups.map(g => g.app))
+
+                            remove: Transition {
+                                NumberAnimation {
+                                    property: "opacity"
+                                    to: 0
+                                    duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.acc
+                                }
+                            }
+                            displaced: Transition {
+                                NumberAnimation {
+                                    property: "y"
+                                    duration: 400
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.dec
+                                }
+                            }
+
+                            delegate: Card {
+                                required property string key
+                                readonly property var g: Notifs.groups.find(x => x.app === key) ?? null
+                                group: g ?? {
+                                    app: key,
+                                    items: [
+                                        {
+                                            n: null,
+                                            time: 0
+                                        }
+                                    ]
+                                }
+                                inList: true
+                                visible: g !== null
+                            }
+                        }
+
+                        Rectangle {
+                            y: list.y
+                            width: parent.width
+                            height: 36
+                            opacity: list.contentY > 1 ? 1 : 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 200
+                                }
+                            }
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0
+                                    color: Theme.c.bg
+                                }
+                                GradientStop {
+                                    position: 1
+                                    color: Theme.alpha(Theme.c.bg, 0)
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            y: list.y + list.height - height
+                            width: parent.width
+                            height: 36
+                            opacity: list.contentY + list.height < list.contentHeight - 1 ? 1 : 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 200
+                                }
+                            }
+                            gradient: Gradient {
+                                GradientStop {
+                                    position: 0
+                                    color: Theme.alpha(Theme.c.bg, 0)
+                                }
+                                GradientStop {
+                                    position: 1
+                                    color: Theme.c.bg
+                                }
+                            }
+                        }
+                    }
+
+                    Item {
+                        visible: win.menu === ""
+                        width: parent.width
+                        height: 44
 
                         Item {
-                            width: parent.width
+                            id: slot
+
+                            property int face: 0
+                            readonly property string line: win.hoverName || N.count(Notifs.list.length)
+
+                            x: 14
+                            width: 236
                             height: 44
+
+                            onLineChanged: {
+                                face = 1 - face;
+                                (face ? s1 : s0).text = line;
+                            }
+                            Component.onCompleted: s0.text = line
 
                             Label {
-                                x: 14
+                                id: s0
                                 height: 44
+                                size: 14
                                 style: Text.Normal
                                 color: Theme.c.fg2
-                                text: N.uptime(win.uptime)
-                            }
-
-                            IconButton {
-                                anchors.right: parent.right
-                                anchors.rightMargin: 8
-                                y: 4
-                                glyph: "settings"
-                                onPicked: {
-                                    ShellState.sidebar = false;
-                                    Quickshell.execDetached([Quickshell.env("TACHYON_BIN") || "tachyon", "settings"]);
-                                }
-                            }
-                        }
-
-                        Item {
-                            width: parent.width
-                            height: list.count ? list.height + 8 : 0
-
-                            ListView {
-                                id: list
-
-                                y: 2
-                                width: parent.width
-                                height: Math.min(292, contentHeight)
-                                spacing: 2
-                                clip: true
-                                boundsBehavior: Flickable.StopAtBounds
-                                model: Keyed {
-                                    id: keys
-                                }
-
-                                Connections {
-                                    target: Notifs
-                                    function onGroupsChanged() {
-                                        keys.sync(Notifs.groups.map(g => g.app));
+                                textFormat: Text.StyledText
+                                opacity: slot.face === 0 ? 1 : 0
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 260
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theme.curves.ease
                                     }
                                 }
-                                Component.onCompleted: keys.sync(Notifs.groups.map(g => g.app))
-
-                                remove: Transition {
-                                    NumberAnimation { property: "opacity"; to: 0; duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.acc }
-                                }
-                                displaced: Transition {
-                                    NumberAnimation { property: "y"; duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
-                                }
-
-                                delegate: Card {
-                                    required property string key
-                                    readonly property var g: Notifs.groups.find(x => x.app === key) ?? null
-                                    group: g ?? { app: key, items: [{ n: null, time: 0 }] }
-                                    inList: true
-                                    visible: g !== null
-                                }
                             }
 
-                            Rectangle {
-                                y: list.y
-                                width: parent.width
-                                height: 36
-                                opacity: list.contentY > 1 ? 1 : 0
-                                Behavior on opacity { NumberAnimation { duration: 200 } }
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Theme.c.bg }
-                                    GradientStop { position: 1; color: Theme.alpha(Theme.c.bg, 0) }
-                                }
-                            }
-
-                            Rectangle {
-                                y: list.y + list.height - height
-                                width: parent.width
-                                height: 36
-                                opacity: list.contentY + list.height < list.contentHeight - 1 ? 1 : 0
-                                Behavior on opacity { NumberAnimation { duration: 200 } }
-                                gradient: Gradient {
-                                    GradientStop { position: 0; color: Theme.alpha(Theme.c.bg, 0) }
-                                    GradientStop { position: 1; color: Theme.c.bg }
+                            Label {
+                                id: s1
+                                height: 44
+                                size: 14
+                                style: Text.Normal
+                                color: Theme.c.fg2
+                                textFormat: Text.StyledText
+                                opacity: slot.face === 1 ? 1 : 0
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 260
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theme.curves.ease
+                                    }
                                 }
                             }
                         }
 
                         Item {
-                            width: parent.width
-                            height: 44
-
-                            Item {
-                                id: slot
-
-                                property int face: 0
-                                readonly property string line: win.hoverName || N.count(Notifs.list.length)
-
-                                x: 14
-                                width: 236
-                                height: 44
-
-                                onLineChanged: {
-                                    face = 1 - face;
-                                    (face ? s1 : s0).text = line;
-                                }
-                                Component.onCompleted: s0.text = line
-
-                                Label {
-                                    id: s0
-                                    height: 44
-                                    size: 14
-                                    style: Text.Normal
-                                    color: Theme.c.fg2
-                                    textFormat: Text.StyledText
-                                    opacity: slot.face === 0 ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
-                                }
-
-                                Label {
-                                    id: s1
-                                    height: 44
-                                    size: 14
-                                    style: Text.Normal
-                                    color: Theme.c.fg2
-                                    textFormat: Text.StyledText
-                                    opacity: slot.face === 1 ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
+                            anchors.right: bell.left
+                            y: 4
+                            width: clearText.implicitWidth + 24
+                            height: 36
+                            opacity: Notifs.list.length ? 1 : 0
+                            enabled: Notifs.list.length > 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.effects
                                 }
                             }
 
-                            Item {
-                                anchors.right: bell.left
-                                y: 4
-                                width: clearText.implicitWidth + 24
-                                height: 36
-                                opacity: Notifs.list.length ? 1 : 0
-                                enabled: Notifs.list.length > 0
-                                Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects } }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: 8
-                                    color: Theme.c.p3
-                                    opacity: clearHover.hovered ? 1 : 0
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                                }
-
-                                Label {
-                                    id: clearText
-                                    anchors.centerIn: parent
-                                    size: 14
-                                    style: Text.Normal
-                                    color: clearHover.hovered ? Theme.c.fg : Theme.c.fg2
-                                    text: "Clear all"
-                                }
-
-                                HoverHandler {
-                                    id: clearHover
-                                    cursorShape: Qt.PointingHandCursor
-                                }
-
-                                TapHandler {
-                                    onTapped: Notifs.clear()
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 8
+                                color: Theme.c.p3
+                                opacity: clearHover.hovered ? 1 : 0
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 150
+                                    }
                                 }
                             }
 
-                            IconButton {
-                                id: bell
-                                anchors.right: parent.right
-                                anchors.rightMargin: 8
-                                y: 4
-                                glyph: "notifications_paused"
-                                pressed: Notifs.dnd
-                                onPicked: Notifs.dnd = !Notifs.dnd
+                            Label {
+                                id: clearText
+                                anchors.centerIn: parent
+                                size: 14
+                                style: Text.Normal
+                                color: clearHover.hovered ? Theme.c.fg : Theme.c.fg2
+                                text: "Clear all"
+                            }
+
+                            HoverHandler {
+                                id: clearHover
+                                cursorShape: Qt.PointingHandCursor
+                            }
+
+                            TapHandler {
+                                onTapped: Notifs.clear()
                             }
                         }
 
-                        Row {
-                            topPadding: 2
-                            spacing: 4
+                        IconButton {
+                            id: bell
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            y: 4
+                            glyph: "notifications_paused"
+                            pressed: Notifs.dnd
+                            onPicked: Notifs.dnd = !Notifs.dnd
+                        }
+                    }
 
-                            Toggle {
-                                name: "Internet"
-                                onIcon: Net.icon
-                                offIcon: Net.icon
-                                on: Net.online
-                                status: Net.kind
-                                onFlip: Net.setEnabled(!Net.online)
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Internet</font>&nbsp;&nbsp;" + status : ""
-                            }
+                    Row {
+                        topPadding: win.menu ? 8 : 2
+                        spacing: 4
 
-                            Toggle {
-                                name: "Bluetooth"
-                                onIcon: "bluetooth"
-                                offIcon: "bluetooth_disabled"
-                                on: Bt.on
-                                status: on ? "On" : "Off"
-                                onFlip: Bt.setEnabled(!Bt.on)
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Bluetooth</font>&nbsp;&nbsp;" + status : ""
-                            }
+                        Toggle {
+                            name: "Internet"
+                            lit: win.menu === "net"
+                            onMenu: win.openMenu("net")
+                            onIcon: Net.icon
+                            offIcon: Net.icon
+                            on: Net.enabled
+                            status: Net.kind
+                            onFlip: Net.setEnabled(!Net.enabled)
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Internet</font>&nbsp;&nbsp;" + status : ""
+                        }
 
-                            Toggle {
-                                name: "Keep awake"
-                                onIcon: "coffee"
-                                offIcon: "coffee"
-                                on: KeepAwake.on
-                                status: on ? (KeepAwake.until ? "Until " + Qt.formatTime(new Date(KeepAwake.until), "hh:mm") : "On") : "Off"
-                                onFlip: KeepAwake.set(!KeepAwake.on, 0)
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Keep awake</font>&nbsp;&nbsp;" + status : ""
-                            }
+                        Toggle {
+                            name: "Bluetooth"
+                            lit: win.menu === "bt"
+                            onMenu: win.openMenu("bt")
+                            onIcon: "bluetooth"
+                            offIcon: "bluetooth_disabled"
+                            on: Bt.on
+                            status: on ? "On" : "Off"
+                            onFlip: Bt.setEnabled(!Bt.on)
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Bluetooth</font>&nbsp;&nbsp;" + status : ""
+                        }
 
-                            Toggle {
-                                name: "Microphone"
-                                onIcon: "mic"
-                                offIcon: "mic_off"
-                                on: !(Audio.source?.audio?.muted ?? true)
-                                status: on ? "On" : "Muted"
-                                onFlip: if (Audio.source?.audio) Audio.source.audio.muted = on
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Microphone</font>&nbsp;&nbsp;" + status : ""
-                            }
+                        Toggle {
+                            name: "Keep awake"
+                            lit: win.menu === "awake"
+                            onMenu: win.openMenu("awake")
+                            onIcon: "coffee"
+                            offIcon: "coffee"
+                            on: KeepAwake.on
+                            status: on ? (KeepAwake.until ? "Until " + Qt.formatTime(new Date(KeepAwake.until), "hh:mm") : "On") : "Off"
+                            onFlip: KeepAwake.set(!KeepAwake.on, KeepAwake.minutes)
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Keep awake</font>&nbsp;&nbsp;" + status : ""
+                        }
 
-                            Toggle {
-                                name: "Sound"
-                                onIcon: "volume_up"
-                                offIcon: "volume_off"
-                                on: !Audio.muted
-                                status: on ? "On" : "Muted"
-                                onFlip: if (Audio.sink?.audio) Audio.sink.audio.muted = on
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Sound</font>&nbsp;&nbsp;" + status : ""
-                            }
+                        Toggle {
+                            name: "Microphone"
+                            lit: win.menu === "mic"
+                            onMenu: win.openMenu("mic")
+                            onIcon: "mic"
+                            offIcon: "mic_off"
+                            on: !(Audio.source?.audio?.muted ?? false)
+                            status: on ? "On" : "Muted"
+                            onFlip: if (Audio.source?.audio)
+                                Audio.source.audio.muted = on
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Microphone</font>&nbsp;&nbsp;" + status : ""
+                        }
 
-                            Toggle {
-                                name: "Night light"
-                                onIcon: "bedtime"
-                                offIcon: "bedtime"
-                                on: Night.on
-                                status: on ? "On" : "Off"
-                                onFlip: Night.on = !Night.on
-                                onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Night light</font>&nbsp;&nbsp;" + status : ""
-                            }
+                        Toggle {
+                            name: "Sound"
+                            lit: win.menu === "snd"
+                            onMenu: win.openMenu("snd")
+                            onIcon: "volume_up"
+                            offIcon: "volume_off"
+                            on: !Audio.muted
+                            status: on ? "On" : "Muted"
+                            onFlip: if (Audio.sink?.audio)
+                                Audio.sink.audio.muted = on
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Sound</font>&nbsp;&nbsp;" + status : ""
+                        }
+
+                        Toggle {
+                            name: "Night light"
+                            lit: win.menu === "night"
+                            onMenu: win.openMenu("night")
+                            onIcon: "bedtime"
+                            offIcon: "bedtime"
+                            on: Night.on
+                            status: on ? "On" : "Off"
+                            onFlip: Night.on = !Night.on
+                            onHoveredChanged: win.hoverName = hovered ? "<font color=\"" + Theme.c.fg + "\">Night light</font>&nbsp;&nbsp;" + status : ""
                         }
                     }
                 }
             }
 
-            Shape {
-                id: shoulder
+            Component {
+                id: netMenu
+                NetMenu {}
+            }
 
-                readonly property real s: sheet.r
+            Component {
+                id: btMenu
+                BtMenu {}
+            }
 
-                x: sheet.x - s
-                y: win.atTop ? 0 : parent.height - s
-                width: s
-                height: s
-                visible: sheet.height > 0
-                preferredRendererType: Shape.CurveRenderer
+            Component {
+                id: awakeMenu
+                AwakeMenu {}
+            }
 
-                ShapePath {
-                    fillColor: Theme.c.bg
-                    strokeColor: "transparent"
-                    startX: 0
-                    startY: win.atTop ? 0 : shoulder.s
-                    PathLine { x: shoulder.s; y: win.atTop ? 0 : shoulder.s }
-                    PathLine { x: shoulder.s; y: win.atTop ? shoulder.s : 0 }
-                    PathArc {
-                        x: 0
-                        y: win.atTop ? 0 : shoulder.s
-                        radiusX: shoulder.s
-                        radiusY: shoulder.s
-                        direction: win.atTop ? PathArc.Counterclockwise : PathArc.Clockwise
-                    }
+            Component {
+                id: micMenu
+                AudioMenu {
+                    input: true
                 }
+            }
+
+            Component {
+                id: sndMenu
+                AudioMenu {}
+            }
+
+            Component {
+                id: nightMenu
+                NightMenu {}
             }
         }
     }
