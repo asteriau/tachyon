@@ -44,7 +44,7 @@ in
     fonts.fontconfig.enable = true;
 
     home.activation.tachyonSettings = lib.mkIf (cfg.settings != { }) (
-      lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "writeBoundary" ] ''
         conf="${config.xdg.configHome}/tachyon/shell.json"
         if [ ! -e "$conf" ]; then
           run mkdir -p "$(dirname "$conf")"
