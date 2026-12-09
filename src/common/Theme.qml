@@ -12,4 +12,8 @@ Singleton {
     readonly property string fontUi: "Google Sans Flex"
     readonly property string fontIcon: "Material Symbols Rounded"
     readonly property string fontMono: "JetBrainsMono Nerd Font"
+
+    function alpha(c: color, a: real): color {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
 }
