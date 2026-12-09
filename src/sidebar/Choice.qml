@@ -19,7 +19,7 @@ Item {
     signal picked
 
     width: parent?.width ?? 380
-    implicitHeight: Math.max(44, words.implicitHeight + 10)
+    implicitHeight: Math.max(44, nameLabel.implicitHeight + (lined ? line.implicitHeight : 0) + 10)
 
     component Fx: NumberAnimation {
         duration: 280
@@ -79,30 +79,130 @@ Item {
         }
     }
 
-    Column {
+    property string shownNote: ""
+    property bool lined: false
+    property bool ready: false
+
+    Component.onCompleted: {
+        shownNote = note;
+        lined = note !== "";
+        line.opacity = lined ? 1 : 0;
+        ready = true;
+    }
+
+    onNoteChanged: {
+        if (!ready)
+            return;
+        if (note !== "" && !lined) {
+            lineOut.stop();
+            lineSwap.stop();
+            shownNote = note;
+            lined = true;
+            lineIn.restart();
+        } else if (note === "") {
+            if (!lined)
+                return;
+            lineIn.stop();
+            lineSwap.stop();
+            lined = false;
+            lineOut.restart();
+        } else if (note !== shownNote) {
+            if (!lineSwap.running)
+                lineSwap.restart();
+        }
+    }
+
+    NumberAnimation {
+        id: lineIn
+        target: line
+        property: "opacity"
+        to: 1
+        duration: 220
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.effects
+    }
+
+    NumberAnimation {
+        id: lineOut
+        target: line
+        property: "opacity"
+        to: 0
+        duration: 120
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.acc
+        onStopped: if (!root.lined) root.shownNote = ""
+    }
+
+    SequentialAnimation {
+        id: lineSwap
+        NumberAnimation {
+            target: line
+            property: "opacity"
+            to: 0
+            duration: 110
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.acc
+        }
+        ScriptAction {
+            script: root.shownNote = root.note
+        }
+        NumberAnimation {
+            target: line
+            property: "opacity"
+            to: 1
+            duration: 200
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.effects
+        }
+    }
+
+    Item {
         id: words
+
+        readonly property real block: root.lined ? nameLabel.implicitHeight + line.implicitHeight : nameLabel.implicitHeight
+
         x: 46
         width: root.width - 46 - 44
-        anchors.verticalCenter: parent.verticalCenter
+        height: root.height
 
-        Label {
+        Item {
+            y: Math.round((root.height - words.block) / 2)
             width: parent.width
-            size: 14
-            style: Text.Normal
-            elide: Text.ElideRight
-            text: root.name
-            color: root.tone
-            Behavior on color { ColorAnimation { duration: 200 } }
-        }
+            height: nameLabel.implicitHeight + line.implicitHeight
+            layer.enabled: glide.running
+            layer.smooth: true
 
-        Label {
-            visible: root.note !== ""
-            width: parent.width
-            size: 12
-            style: Text.Normal
-            elide: Text.ElideRight
-            text: root.note
-            color: root.busy ? Theme.c.fg2 : Theme.c.fg3
+            Behavior on y {
+                enabled: root.ready
+                NumberAnimation {
+                    id: glide
+                    duration: 260
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curves.effects
+                }
+            }
+
+            Label {
+                id: nameLabel
+                width: parent.width
+                size: 14
+                style: Text.Normal
+                elide: Text.ElideRight
+                text: root.name
+                color: root.tone
+                Behavior on color { ColorAnimation { duration: 200 } }
+            }
+
+            Label {
+                id: line
+                y: nameLabel.implicitHeight
+                width: parent.width
+                size: 12
+                style: Text.Normal
+                elide: Text.ElideRight
+                text: root.shownNote
+                color: root.busy ? Theme.c.fg2 : Theme.c.fg3
+            }
         }
     }
 
