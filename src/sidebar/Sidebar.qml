@@ -52,22 +52,33 @@ Scope {
                 menu = menu === id ? "" : id;
             }
 
+            property real fresh: 1
+
             onMenuChanged: swap.restart()
 
-            NumberAnimation {
+            SequentialAnimation {
                 id: swap
-                target: content
-                property: "opacity"
-                from: 0
-                to: 1
-                duration: 240
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curves.effects
+                PropertyAction {
+                    target: win
+                    property: "fresh"
+                    value: 0
+                }
+                PauseAnimation {
+                    duration: 60
+                }
+                NumberAnimation {
+                    target: win
+                    property: "fresh"
+                    to: 1
+                    duration: 200
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curves.effects
+                }
             }
 
             name: "sidebar"
             want: ShellState.sidebar
-            from: 60
+            source: "status"
             sheetWidth: 400
             fullH: content.implicitHeight + 20
             onDismissed: ShellState.sidebar = false
@@ -114,6 +125,7 @@ Scope {
 
                     Item {
                         visible: win.menu !== ""
+                        opacity: win.fresh
                         width: parent.width
                         height: 44
 
@@ -136,6 +148,7 @@ Scope {
 
                     Flickable {
                         visible: win.menu !== ""
+                        opacity: win.fresh
                         width: parent.width
                         height: Math.min(460, menuBody.implicitHeight) + 10
                         contentHeight: menuBody.implicitHeight
@@ -159,6 +172,7 @@ Scope {
 
                     Item {
                         visible: win.menu === ""
+                        opacity: win.fresh
                         width: parent.width
                         height: 44
 
@@ -184,6 +198,7 @@ Scope {
 
                     Item {
                         visible: win.menu === ""
+                        opacity: win.fresh
                         width: parent.width
                         height: list.count ? list.height + 8 : 0
 
