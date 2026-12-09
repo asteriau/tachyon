@@ -231,7 +231,7 @@ Scope {
                         opacity: win.fresh
                         layer.enabled: win.fresh < 1
                         width: parent.width
-                        height: list.count ? list.height + 8 : 0
+                        height: list.count ? list.height + 8 : 6
 
                         ListView {
                             id: list
