@@ -3,10 +3,11 @@ pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
 import qs.common
+import qs.core
 
 Singleton {
     function lock(): void {
-        Quickshell.execDetached(["loginctl", "lock-session"]);
+        ShellState.lock = true;
     }
 
     function logout(): void {
