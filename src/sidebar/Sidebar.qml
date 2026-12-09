@@ -231,7 +231,38 @@ Scope {
                         opacity: win.fresh
                         layer.enabled: win.fresh < 1
                         width: parent.width
-                        height: list.count ? list.height + 8 : 6
+                        height: list.count ? list.height + 8 : 92
+
+                        Column {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: 3
+                            spacing: 8
+                            opacity: list.count ? 0 : 1
+                            visible: opacity > 0
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 200
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.effects
+                                }
+                            }
+
+                            Icon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                name: Notifs.dnd ? "notifications_paused" : "notifications"
+                                size: 26
+                                color: Theme.c.fg3
+                            }
+
+                            Label {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                style: Text.Normal
+                                size: 14
+                                color: Theme.c.fg2
+                                text: Notifs.dnd ? "Notifications paused" : "No notifications"
+                            }
+                        }
 
                         ListView {
                             id: list
@@ -438,7 +469,7 @@ Scope {
 
                             property int face: 0
                             readonly property string head: win.hoverTg?.name ?? ""
-                            readonly property string tail: win.hoverTg?.status ?? N.count(Notifs.list.length)
+                            readonly property string tail: win.hoverTg?.status ?? (Notifs.list.length ? N.count(Notifs.list.length) : "")
                             readonly property string line: head + "\n" + tail
 
                             x: 14
