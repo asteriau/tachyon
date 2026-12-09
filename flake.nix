@@ -26,14 +26,13 @@
     {
       packages = forAll (pkgs: rec {
         google-sans-flex = pkgs.callPackage ./nix/google-sans-flex.nix { };
-        fonts = pkgs.symlinkJoin {
-          name = "tachyon-fonts";
-          paths = [
-            google-sans-flex
-            pkgs.material-symbols
-            pkgs.nerd-fonts.jetbrains-mono
-          ];
-        };
+        fonts = pkgs.runCommand "tachyon-fonts" { } ''
+          d=$out/share/fonts/truetype
+          mkdir -p $d
+          ln -s ${google-sans-flex}/share/fonts/truetype/GoogleSansFlex.ttf $d/
+          ln -s ${pkgs.material-symbols}/share/fonts/truetype/MaterialSymbolsRounded*.ttf $d/
+          ln -s ${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-*.ttf $d/
+        '';
         default = pkgs.callPackage ./nix/package.nix {
           inherit fonts;
           quickshell = quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default;
