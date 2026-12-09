@@ -11,6 +11,8 @@
   wl-clipboard,
   libqalculate,
   hyprpicker,
+  grim,
+  wf-recorder,
   xdg-utils,
   unicode-emoji,
   quickshell,
@@ -88,6 +90,8 @@ stdenvNoCC.mkDerivation {
             wl-clipboard
             libqalculate
             hyprpicker
+            grim
+            wf-recorder
             xdg-utils
           ]
           ++ extraRuntimeInputs
