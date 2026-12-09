@@ -38,7 +38,7 @@ Item {
         id: row
         x: 8
         height: 38
-        spacing: 6.72
+        spacing: 7
 
         Icon {
             id: netIcon
@@ -68,11 +68,11 @@ Item {
 
         Item {
             visible: root.unread
-            width: 5 + 5.4 - 6.72
+            width: 5 + 5 - 7
             height: 38
 
             Rectangle {
-                x: 5.4 - 6.72
+                x: 5 - 7
                 y: 16
                 width: 5
                 height: 5
