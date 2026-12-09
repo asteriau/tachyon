@@ -38,15 +38,139 @@ Scope {
 
             name: "calendar"
             want: ShellState.calendar
-            from: 136
+            source: "clock"
             sheetWidth: 312
             fullH: body.implicitHeight + 4
             onDismissed: ShellState.calendar = false
 
+            property int face: 0
+            property var pages: [C.shift(new Date().getFullYear(), new Date().getMonth(), 0), null]
+            property int dir: 1
+
             function turn(by: int): void {
-                slide.dir = by;
+                if (!by)
+                    return;
                 shift += by;
-                slide.restart();
+                dir = by > 0 ? 1 : -1;
+                const next = 1 - face;
+                const p = pages.slice();
+                p[next] = shown;
+                pages = p;
+                face = next;
+                (next ? go1 : go0).restart();
+                (next ? leave0 : leave1).restart();
+            }
+
+            onShownChanged: if (!shift) {
+                const p = pages.slice();
+                p[face] = shown;
+                pages = p;
+            }
+
+            component Leave: ParallelAnimation {
+                id: lv
+                property Item grid
+                property Item title
+                NumberAnimation { target: lv.grid; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+                NumberAnimation { target: lv.grid; property: "dx"; to: -28 * win.dir; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+                NumberAnimation { target: lv.title; property: "opacity"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+                NumberAnimation { target: lv.title; property: "dx"; to: -14 * win.dir; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+            }
+
+            component Arrive: SequentialAnimation {
+                id: ar
+                property Item grid
+                property Item title
+                ScriptAction {
+                    script: {
+                        ar.grid.opacity = 0;
+                        ar.title.opacity = 0;
+                        ar.grid.dx = 28 * win.dir;
+                        ar.title.dx = 14 * win.dir;
+                    }
+                }
+                PauseAnimation { duration: 90 }
+                ParallelAnimation {
+                    NumberAnimation { target: ar.grid; property: "opacity"; to: 1; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
+                    NumberAnimation { target: ar.grid; property: "dx"; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
+                    NumberAnimation { target: ar.title; property: "opacity"; to: 1; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
+                    NumberAnimation { target: ar.title; property: "dx"; to: 0; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
+                }
+            }
+
+            Leave { id: leave0; grid: grid0; title: title0 }
+            Leave { id: leave1; grid: grid1; title: title1 }
+            Arrive { id: go0; grid: grid0; title: title0 }
+            Arrive { id: go1; grid: grid1; title: title1 }
+
+            component Title: Label {
+                property int which
+                property real dx
+                readonly property var page: win.pages[which]
+                x: 14 + dx
+                height: 44
+                style: Text.Normal
+                weight: 560
+                opacity: which === 0 ? 1 : 0
+                text: page ? C.title(page.year, page.month) : ""
+            }
+
+            component Page: Grid {
+                id: pg
+                property int which
+                property real dx
+                readonly property var page: win.pages[which]
+                x: 8 + dx
+                y: 24
+                columns: 7
+                rowSpacing: 2
+                opacity: which === 0 ? 1 : 0
+
+                Repeater {
+                    model: pg.page ? C.grid(pg.page.year, pg.page.month, win.today) : []
+
+                    Item {
+                        id: cell
+
+                        required property var modelData
+
+                        width: 296 / 7
+                        height: 36
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 8
+                            color: Theme.c.p3
+                            opacity: cellHover.hovered ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 200 } }
+                        }
+
+                        Label {
+                            anchors.fill: parent
+                            size: 14
+                            style: Text.Normal
+                            weight: cell.modelData.today ? 560 : 450
+                            horizontalAlignment: Text.AlignHCenter
+                            color: cell.modelData.out ? Theme.c.fg3 : Theme.c.fg
+                            text: cell.modelData.day
+                        }
+
+                        Rectangle {
+                            visible: cell.modelData.today
+                            x: parent.width / 2 - 2
+                            y: parent.height - 8
+                            width: 4
+                            height: 4
+                            radius: 2
+                            color: Theme.c.accent
+                        }
+
+                        HoverHandler {
+                            id: cellHover
+                            enabled: pg.which === win.face
+                        }
+                    }
+                }
             }
 
             SystemClock {
@@ -72,12 +196,14 @@ Scope {
                         width: parent.width
                         height: 44
 
-                        Label {
-                            x: 14
-                            height: 44
-                            style: Text.Normal
-                            weight: 560
-                            text: C.title(win.shown.year, win.shown.month)
+                        Title {
+                            id: title0
+                            which: 0
+                        }
+
+                        Title {
+                            id: title1
+                            which: 1
                         }
 
                         Row {
@@ -118,7 +244,7 @@ Scope {
                         id: month
 
                         width: parent.width
-                        height: days.height + 24
+                        height: grid0.height + 24
 
                         Row {
                             x: 8
@@ -139,75 +265,18 @@ Scope {
                             }
                         }
 
-                        Grid {
-                            id: days
+                        Page {
+                            id: grid0
+                            which: 0
+                        }
 
-                            x: 8
-                            y: 24
-                            columns: 7
-                            rowSpacing: 2
-
-                            transform: Translate {
-                                id: nudge
-                            }
-
-                            Repeater {
-                                model: C.grid(win.shown.year, win.shown.month, win.today)
-
-                                Item {
-                                    id: cell
-
-                                    required property var modelData
-
-                                    width: 296 / 7
-                                    height: 36
-
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        radius: 8
-                                        color: Theme.c.p3
-                                        opacity: cellHover.hovered ? 1 : 0
-                                        Behavior on opacity { NumberAnimation { duration: 200 } }
-                                    }
-
-                                    Label {
-                                        anchors.fill: parent
-                                        size: 14
-                                        style: Text.Normal
-                                        weight: cell.modelData.today ? 560 : 450
-                                        horizontalAlignment: Text.AlignHCenter
-                                        color: cell.modelData.out ? Theme.c.fg3 : Theme.c.fg
-                                        text: cell.modelData.day
-                                    }
-
-                                    Rectangle {
-                                        visible: cell.modelData.today
-                                        x: parent.width / 2 - 2
-                                        y: parent.height - 8
-                                        width: 4
-                                        height: 4
-                                        radius: 2
-                                        color: Theme.c.accent
-                                    }
-
-                                    HoverHandler {
-                                        id: cellHover
-                                    }
-                                }
-                            }
+                        Page {
+                            id: grid1
+                            which: 1
                         }
 
                         WheelHandler {
                             onWheel: e => win.turn(e.angleDelta.y < 0 ? 1 : -1)
-                        }
-
-                        ParallelAnimation {
-                            id: slide
-
-                            property int dir: 1
-
-                            NumberAnimation { target: nudge; property: "x"; from: 16 * slide.dir; to: 0; duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.dec }
-                            NumberAnimation { target: days; property: "opacity"; from: 0; to: 1; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects }
                         }
                     }
                 }
