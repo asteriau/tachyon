@@ -15,7 +15,6 @@
       self,
       nixpkgs,
       quickshell,
-      ...
     }:
     let
       systems = [
@@ -53,6 +52,8 @@
         };
       });
 
-      formatter = forAll (pkgs: pkgs.nixfmt);
+      homeManagerModules.default = import ./nix/hm-module.nix self;
+
+      formatter = forAll (pkgs: pkgs.nixfmt-tree);
     };
 }
