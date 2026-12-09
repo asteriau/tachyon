@@ -3,6 +3,9 @@
   stdenvNoCC,
   makeWrapper,
   writeText,
+  qt6,
+  brightnessctl,
+  ddcutil,
   quickshell,
   fonts,
   extraRuntimeInputs ? [ ],
@@ -27,7 +30,20 @@ stdenvNoCC.mkDerivation {
     fileset = ../src;
   };
 
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [
+    makeWrapper
+    qt6.qtshadertools
+  ];
+
+  dontWrapQtApps = true;
+
+  buildPhase = ''
+    runHook preBuild
+    for f in src/shaders/*.frag; do
+      qsb --qt6 -o "$f.qsb" "$f"
+    done
+    runHook postBuild
+  '';
 
   installPhase = ''
     runHook preInstall
@@ -53,7 +69,15 @@ stdenvNoCC.mkDerivation {
       --set FONTCONFIG_FILE ${fontsConf} \
       --set TACHYON_SHARE $out/share/tachyon \
       --set TACHYON_BIN $out/bin/tachyon \
-      --prefix PATH : ${lib.makeBinPath extraRuntimeInputs}
+      --prefix PATH : ${
+        lib.makeBinPath (
+          [
+            brightnessctl
+            ddcutil
+          ]
+          ++ extraRuntimeInputs
+        )
+      }
 
     runHook postInstall
   '';
