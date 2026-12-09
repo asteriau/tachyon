@@ -377,7 +377,7 @@ Item {
                     readonly property bool shown: root.lay || index < 2
 
                     width: parent.width
-                    height: shown ? (root.lay ? Math.max(root.lh, wrapped.implicitHeight) : root.lh) : 0
+                    height: shown ? (root.open ? Math.max(root.lh, wrapped.implicitHeight) : root.lh) : 0
                     visible: height > 0
                     opacity: root.open || index < 2 ? (index === 1 && !root.open ? .5 : 1) : 0
                     Behavior on opacity { Fade {} }
@@ -403,9 +403,9 @@ Item {
                         weight: root.fw
                         color: Theme.c.fg2
                         text: (line.modelData.n?.body ?? "").replace(/\n/g, " ")
-                        elide: root.lay ? Text.ElideNone : Text.ElideRight
-                        wrapMode: root.lay ? Text.Wrap : Text.NoWrap
-                        maximumLineCount: root.lay ? 20 : 1
+                        elide: root.open ? Text.ElideNone : Text.ElideRight
+                        wrapMode: root.open ? Text.Wrap : Text.NoWrap
+                        maximumLineCount: root.open ? 20 : 1
                         lineHeight: root.lh
                         lineHeightMode: Text.FixedHeight
                         verticalAlignment: Text.AlignTop
@@ -415,6 +415,7 @@ Item {
         }
 
         Item {
+            id: actions
             width: parent.width
             height: root.lay ? 42 : 0
             opacity: root.open ? 1 : 0
@@ -457,10 +458,17 @@ Item {
         }
     }
 
+    function over(it: Item, p: point): bool {
+        const at = it.mapFromItem(root, p.x, p.y);
+        return it.visible && at.x >= 0 && at.y >= 0 && at.x <= it.width && at.y <= it.height;
+    }
+
     TapHandler {
         gesturePolicy: TapHandler.ReleaseWithinBounds
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onTapped: (p, button) => {
+            if (root.over(chev, p.position) || root.over(actions, p.position))
+                return;
             if (button === Qt.MiddleButton) {
                 Notifs.dismissApp(root.group.app);
                 return;
