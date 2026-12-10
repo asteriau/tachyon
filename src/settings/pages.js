@@ -50,16 +50,16 @@ var pages = [
     { name: "Interface", icon: "bottom_app_bar", sub: "The bits that pop up over everything else.", secs: [
         { title: "Lock screen", icon: "lock", rows: [
             sw("lockBoot", "Lock when you log in", "Shows the lock screen at startup, so it doubles as your login screen."),
-            sw("keyring", "Also unlock the keyring", "Your browser and other apps get their saved passwords without asking again.")] },
+            sw("keyring", "Also unlock the keyring", "Stops the really annoying popup.")] },
         { title: "Sidebar", icon: "right_panel_open", rows: [
-            sw("corner", "Open from the corner", "Push the pointer into the screen’s corner by the clock."),
+            sw("corner", "Open from the corner", "Hover bottom right to open the sidebar."),
             sw("cornerScroll", "Scroll there for volume", "", { dep: "corner", indent: true })] },
         { title: "Notifications", icon: "notifications", rows: [
             st("notifTimeout", "Stay on screen for", "When the app doesn’t say how long.", 1, 30, 1, "s"),
             sw("notifMon", "Only on one monitor", ""),
             fd("notifMonName", "Monitor", "", "e.g. DP-1", { dep: "notifMon", indent: true, w: 160 })] },
         { title: "On-screen display", icon: "voting_chip", rows: [
-            st("osdTimeout", "Stay on screen for", "The volume and brightness pill.", 0.5, 5, 0.5, "s")] },
+            st("osdTimeout", "Stay on screen for", "The volume and brightness display.", 0.5, 5, 0.5, "s")] },
         { title: "Region selector", icon: "screenshot_frame_2", rows: [
             sw("hintWin", "Highlight windows", "Hover a window, the bar or a popup to take all of it with one click.")] }
     ] },
