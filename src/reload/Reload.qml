@@ -12,6 +12,8 @@ Scope {
     property bool ok: true
     property string error: ""
     property bool on: false
+    property bool lingering: false
+    onOnChanged: if (on) lingering = true
     property int serial: 0
 
     function show(good: bool, err: string): void {
@@ -34,10 +36,11 @@ Scope {
     Timer {
         id: gone
         interval: 180
+        onTriggered: root.lingering = root.on
     }
 
     LazyLoader {
-        active: root.on || gone.running
+        active: root.on || root.lingering
 
         PanelWindow {
             id: win

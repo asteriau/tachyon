@@ -40,7 +40,9 @@ PanelWindow {
     anchors.bottom: true
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    visible: want || gone.running
+    property bool lingering: false
+    visible: want || lingering
+    onVisibleChanged: if (visible) lingering = true
     WlrLayershell.namespace: "tachyon-polkit"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: want ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -76,6 +78,7 @@ PanelWindow {
     Timer {
         id: gone
         interval: 200
+        onTriggered: win.lingering = win.want
     }
 
     Loader {

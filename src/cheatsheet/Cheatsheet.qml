@@ -56,7 +56,9 @@ Scope {
         anchors.bottom: true
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        visible: ShellState.cheatsheet || gone.running
+        property bool lingering: false
+        visible: ShellState.cheatsheet || lingering
+        onVisibleChanged: if (visible) lingering = true
         WlrLayershell.namespace: "tachyon-cheatsheet"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: ShellState.cheatsheet ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -82,6 +84,7 @@ Scope {
         Timer {
             id: gone
             interval: 200
+            onTriggered: win.lingering = ShellState.cheatsheet
         }
 
         Loader {

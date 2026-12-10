@@ -101,7 +101,9 @@ Scope {
         anchors.bottom: true
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
-        visible: ShellState.region || gone.running
+        property bool lingering: false
+        visible: ShellState.region || lingering
+        onVisibleChanged: if (visible) lingering = true
         WlrLayershell.namespace: "tachyon-region"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: ShellState.region ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -145,6 +147,7 @@ Scope {
         Timer {
             id: gone
             interval: 160
+            onTriggered: win.lingering = ShellState.region
         }
 
         Timer {
