@@ -227,6 +227,7 @@ Item {
                 font.pixelSize: 184
                 font.letterSpacing: -4.6
                 font.variableAxes: ({ "wght": 410, "opsz": 144 })
+                renderType: Text.CurveRendering
                 height: 184
                 verticalAlignment: Text.AlignVCenter
                 opacity: root.lock.resting ? 0.55 : 1
