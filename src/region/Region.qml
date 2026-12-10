@@ -51,7 +51,9 @@ Scope {
         property real rounding: 0
         property var drag: null
         readonly property string mode: ShellState.regionMode
-        readonly property var hole: box ?? (drag ? null : hover)
+        readonly property var hole: box ?? hover
+        property var lastHover: null
+        onHoverChanged: if (hover) lastHover = hover
         readonly property real ox: screen?.x ?? 0
         readonly property real oy: screen?.y ?? 0
 
@@ -215,7 +217,7 @@ Scope {
 
             Rectangle {
                 id: tgt
-                property var t: win.hover
+                property var t: win.lastHover
                 x: t?.x ?? 0
                 y: t?.y ?? 0
                 width: t?.w ?? 0
@@ -224,7 +226,7 @@ Scope {
                 color: "transparent"
                 border.width: 2
                 border.color: ui.tline
-                opacity: win.hover && !win.drag ? 1 : 0
+                opacity: win.hover && !win.box ? 1 : 0
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 150
