@@ -18,14 +18,27 @@ Singleton {
         return d + "/" + stem + "_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss") + "." + ext;
     }
 
-    function start(x: int, y: int, w: int, h: int): void {
+    function run(args: list<string>): void {
         if (proc.running)
             return;
         file = path(Config.options.recPath || "~/Videos", "Recording", "mp4");
-        proc.command = ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && exec wf-recorder -y -g \"$2\" -f \"$1\"", "sh", file, x + "," + y + " " + w + "x" + h];
+        proc.command = ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && f=$1 && shift && exec wf-recorder -y --pixel-format yuv420p \"$@\" -f \"$f\"", "sh", file].concat(args);
         since = Date.now();
         secs = 0;
         proc.running = true;
+    }
+
+    function start(x: int, y: int, w: int, h: int): void {
+        run(["-g", x + "," + y + " " + w + "x" + h]);
+    }
+
+    function screen(output: string, sound: bool): void {
+        if (!sound) {
+            run(["-o", output]);
+            return;
+        }
+        audio.output = output;
+        audio.running = true;
     }
 
     function stop(): void {
@@ -36,6 +49,15 @@ Singleton {
     Process {
         id: proc
         onExited: root.secs = 0
+    }
+
+    Process {
+        id: audio
+        property string output: ""
+        command: ["pactl", "get-default-sink"]
+        stdout: StdioCollector {
+            onStreamFinished: root.run(["-o", audio.output].concat(text.trim() ? ["--audio=" + text.trim() + ".monitor"] : []))
+        }
     }
 
     Timer {

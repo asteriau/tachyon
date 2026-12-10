@@ -13,6 +13,7 @@
   hyprpicker,
   grim,
   wf-recorder,
+  pulseaudio,
   libnotify,
   xdg-utils,
   unicode-emoji,
@@ -93,6 +94,7 @@ stdenvNoCC.mkDerivation {
             hyprpicker
             grim
             wf-recorder
+            pulseaudio
             libnotify
             xdg-utils
           ]

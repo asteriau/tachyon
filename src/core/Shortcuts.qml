@@ -37,6 +37,13 @@ Scope {
             ShellState.regionMode = "rec";
             ShellState.toggle("region");
             break;
+        case "record-screen":
+        case "record-screen-sound":
+            if (Recorder.active)
+                Recorder.stop();
+            else
+                Recorder.screen(Hyprland.focusedMonitor?.name ?? "", name === "record-screen-sound");
+            break;
         case "settings":
             Quickshell.execDetached([Quickshell.env("TACHYON_BIN") || "tachyon", "settings"]);
             break;
@@ -49,7 +56,7 @@ Scope {
     }
 
     Variants {
-        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "lock", "settings", "reload"]
+        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "record-screen", "record-screen-sound", "lock", "settings", "reload"]
 
         GlobalShortcut {
             required property string modelData
