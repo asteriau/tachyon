@@ -26,11 +26,13 @@
     {
       packages = forAll (pkgs: rec {
         google-sans-flex = pkgs.callPackage ./nix/google-sans-flex.nix { };
+        symbols-filled = pkgs.callPackage ./nix/symbols-filled.nix { };
         fonts = pkgs.runCommand "tachyon-fonts" { } ''
           d=$out/share/fonts/truetype
           mkdir -p $d
           ln -s ${google-sans-flex}/share/fonts/truetype/GoogleSansFlex.ttf $d/
           ln -s ${pkgs.material-symbols}/share/fonts/truetype/MaterialSymbolsRounded*.ttf $d/
+          ln -s ${symbols-filled}/share/fonts/truetype/*.ttf $d/
           ln -s ${pkgs.nerd-fonts.jetbrains-mono}/share/fonts/truetype/NerdFonts/JetBrainsMono/JetBrainsMonoNerdFont-*.ttf $d/
         '';
         default = pkgs.callPackage ./nix/package.nix {
