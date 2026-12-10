@@ -98,10 +98,12 @@ PanelWindow {
 
     Item {
         anchors.centerIn: parent
-        width: 450
-        height: dlg.height
+        width: 450 + 96
+        height: dlg.height + 96
         opacity: win.shown ? 1 : 0
         scale: win.shown ? 1 : 0.94
+        layer.enabled: opacity < 1
+        layer.smooth: true
 
         Behavior on opacity {
             NumberAnimation {
@@ -122,7 +124,8 @@ PanelWindow {
         Slab {
             id: dlg
             property real st: 0
-            x: 11 * Math.exp(-st / 0.13) * Math.sin(2 * Math.PI * 8.5 * st)
+            x: 48 + 11 * Math.exp(-st / 0.13) * Math.sin(2 * Math.PI * 8.5 * st)
+            y: 48
             width: 450
             height: col.implicitHeight + 24 + 20
             radius: 18

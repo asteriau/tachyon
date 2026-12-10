@@ -9,6 +9,15 @@ Item {
     required property var screen
     property bool shown: false
     readonly property bool ready: cap.hasContent
+    property real p: shown && ready ? 1 : 0
+
+    Behavior on p {
+        NumberAnimation {
+            duration: root.shown ? 300 : 160
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: root.shown ? Theme.curves.ease : Theme.curves.acc
+        }
+    }
 
     ScreencopyView {
         id: cap
@@ -22,17 +31,11 @@ Item {
     Blur {
         anchors.fill: parent
         source: cap
-        radius: 28
-        sat: 0.9
-        opacity: root.shown && root.ready ? 1 : 0
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: root.shown ? 300 : 160
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.shown ? Theme.curves.ease : Theme.curves.acc
-            }
-        }
+        radius: 28 * root.p
+        scaleDown: radius < 10 ? 2 : 4
+        sat: 1 - 0.1 * root.p
+        opacity: Math.min(1, root.p * 4)
+        visible: root.p > 0
     }
 
     Rectangle {

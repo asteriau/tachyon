@@ -7,6 +7,7 @@ Item {
 
     property real radius: 18
     property color color: Theme.c.bg
+    property bool clipContent: false
     default property alias content: body.data
 
     RectangularShadow {
@@ -39,5 +40,6 @@ Item {
         anchors.fill: parent
         radius: root.radius
         color: root.color
+        clip: root.clipContent
     }
 }
