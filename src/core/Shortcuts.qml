@@ -7,6 +7,14 @@ import qs.services
 Scope {
     id: root
 
+    property bool superHeld: false
+    property bool superArmed: false
+
+    function interrupt(): void {
+        if (superHeld)
+            superArmed = false;
+    }
+
     function run(name: string): void {
         switch (name) {
         case "clipboard":
@@ -48,6 +56,57 @@ Scope {
             appid: "tachyon"
             name: modelData
             onPressed: root.run(modelData)
+        }
+    }
+
+    GlobalShortcut {
+        appid: "tachyon"
+        name: "super"
+        onPressed: {
+            root.superHeld = true;
+            root.superArmed = true;
+        }
+        onReleased: {
+            const go = root.superHeld && root.superArmed;
+            root.superHeld = false;
+            root.superArmed = false;
+            if (go)
+                root.run("launcher");
+        }
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event: HyprlandEvent): void {
+            if (!event.name.endsWith("layer"))
+                root.interrupt();
+        }
+    }
+
+    Connections {
+        target: ShellState
+
+        function onSidebarChanged(): void {
+            root.interrupt();
+        }
+        function onSessionChanged(): void {
+            root.interrupt();
+        }
+        function onCheatsheetChanged(): void {
+            root.interrupt();
+        }
+        function onRegionChanged(): void {
+            root.interrupt();
+        }
+        function onPlayerChanged(): void {
+            root.interrupt();
+        }
+        function onLauncherChanged(): void {
+            root.interrupt();
+        }
+        function onLockChanged(): void {
+            root.interrupt();
         }
     }
 }
