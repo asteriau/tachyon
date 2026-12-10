@@ -14,6 +14,7 @@ Singleton {
     property bool player: false
     property var bars: []
     property var handoff: null
+    property string drawn: ""
     property bool lock: false
 
     property string launcherQuery: ""

@@ -56,6 +56,8 @@ PanelWindow {
             return;
         const h = ShellState.handoff;
         const near = !centered && h && h.name !== name && Date.now() - h.time < 150;
+        hold.stop();
+        holding = false;
         inAnim.stop();
         outAnim.stop();
         if (near) {
@@ -72,18 +74,53 @@ PanelWindow {
         fade = 0;
         hazy = true;
         gate.frames = 0;
+        gate.ticks = 0;
         gate.start();
     }
 
     FrameAnimation {
         id: gate
         property int frames: 0
+        property int ticks: 0
         onTriggered: {
-            if (++frames < 2)
+            if ((!win.backingWindowVisible && ++ticks < 30) || ++frames < 2)
                 return;
             stop();
+            ShellState.drawn = "";
+            ShellState.drawn = win.name;
             if (win.open)
                 inAnim.start();
+        }
+    }
+
+    property bool holding: false
+
+    function release(): void {
+        hold.stop();
+        if (!holding)
+            return;
+        holding = false;
+        if (open)
+            return;
+        outAnim.stop();
+        t = 0;
+        fade = 0;
+        aW = 0;
+        aH = 0;
+    }
+
+    Timer {
+        id: hold
+        interval: 300
+        onTriggered: win.release()
+    }
+
+    Connections {
+        target: ShellState
+
+        function onDrawnChanged(): void {
+            if (win.holding && ShellState.drawn !== "" && ShellState.drawn !== win.name)
+                win.release();
         }
     }
 
@@ -101,11 +138,8 @@ PanelWindow {
             if (win.open)
                 return;
             if (win.docked()) {
-                outAnim.stop();
-                win.t = 0;
-                win.fade = 0;
-                win.aW = 0;
-                win.aH = 0;
+                win.holding = true;
+                hold.restart();
                 return;
             }
             win.aW = win.shutWidth();
