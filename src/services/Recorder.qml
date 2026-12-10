@@ -28,17 +28,17 @@ Singleton {
         proc.running = true;
     }
 
-    function start(x: int, y: int, w: int, h: int): void {
-        run(["-g", x + "," + y + " " + w + "x" + h]);
+    function withSound(args: list<string>): void {
+        audio.args = args;
+        audio.running = true;
     }
 
-    function screen(output: string, sound: bool): void {
-        if (!sound) {
-            run(["-o", output]);
-            return;
-        }
-        audio.output = output;
-        audio.running = true;
+    function start(x: int, y: int, w: int, h: int): void {
+        withSound(["-g", x + "," + y + " " + w + "x" + h]);
+    }
+
+    function screen(output: string): void {
+        withSound(["-o", output]);
     }
 
     function stop(): void {
@@ -53,10 +53,10 @@ Singleton {
 
     Process {
         id: audio
-        property string output: ""
+        property list<string> args: []
         command: ["pactl", "get-default-sink"]
         stdout: StdioCollector {
-            onStreamFinished: root.run(["-o", audio.output].concat(text.trim() ? ["--audio=" + text.trim() + ".monitor"] : []))
+            onStreamFinished: root.run(audio.args.concat(text.trim() ? ["--audio=" + text.trim() + ".monitor"] : []))
         }
     }
 

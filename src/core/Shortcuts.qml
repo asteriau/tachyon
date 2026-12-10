@@ -38,11 +38,15 @@ Scope {
             ShellState.toggle("region");
             break;
         case "record-screen":
-        case "record-screen-sound":
             if (Recorder.active)
                 Recorder.stop();
             else
-                Recorder.screen(Hyprland.focusedMonitor?.name ?? "", name === "record-screen-sound");
+                Recorder.screen(Hyprland.focusedMonitor?.name ?? "");
+            break;
+        case "emoji":
+            ShellState.launcherTab = "apps";
+            ShellState.launcherQuery = Config.options.prefixes?.emoji ?? ":";
+            ShellState.toggle("launcher");
             break;
         case "settings":
             Quickshell.execDetached([Quickshell.env("TACHYON_BIN") || "tachyon", "settings"]);
@@ -56,7 +60,7 @@ Scope {
     }
 
     Variants {
-        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "record-screen", "record-screen-sound", "lock", "settings", "reload"]
+        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "record-screen", "emoji", "lock", "settings", "reload"]
 
         GlobalShortcut {
             required property string modelData
