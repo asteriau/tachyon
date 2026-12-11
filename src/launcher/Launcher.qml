@@ -345,7 +345,7 @@ Scope {
             function pick(i: int, smooth: bool): void {
                 if (i === sel || i < 0 || i >= items.length)
                     return;
-                glide = smooth && kind === "list" && r.mode !== "clip";
+                glide = smooth && kind === "list";
                 sel = i;
                 if (kind === "grid")
                     grid.positionViewAtIndex(i, GridView.Contain);
@@ -490,7 +490,7 @@ Scope {
                 ListView {
                     id: list
 
-                    readonly property real cap: 44 * 7 + (win.r.mode === "clip" && win.items[win.sel]?.open ? 172 : 0)
+                    readonly property real cap: 44 * 7 + (currentItem ? currentItem.height - 44 : 0)
 
                     visible: win.kind === "list" && count > 0
                     width: parent.width
@@ -658,16 +658,34 @@ Scope {
                             width: parent.width - 46 - 12
                             height: row.opened && row.modelData.open === "media" ? content.height + 12 : 0
                             visible: height > 0
+                            clip: true
+
+                            Behavior on height {
+                                NumberAnimation {
+                                    duration: 350
+                                    easing.type: Easing.BezierSpline
+                                    easing.bezierCurve: Theme.curves.ease
+                                }
+                            }
 
                             Column {
                                 id: content
                                 width: parent.width
                                 spacing: 8
+                                opacity: row.opened ? 1 : 0
+
+                                Behavior on opacity {
+                                    NumberAnimation {
+                                        duration: 220
+                                        easing.type: Easing.BezierSpline
+                                        easing.bezierCurve: Theme.curves.effects
+                                    }
+                                }
 
                                 ClippingRectangle {
                                     readonly property real ratio: big.implicitWidth > 0 ? big.implicitHeight / big.implicitWidth : 0.5625
                                     visible: (row.modelData.clip ?? "") !== ""
-                                    height: visible ? Math.min(160, parent.width * ratio) : 0
+                                    height: visible ? Math.min(280, parent.width * ratio) : 0
                                     width: Math.min(parent.width, height / ratio)
                                     radius: 6
                                     color: Theme.c.p3
@@ -675,9 +693,10 @@ Scope {
                                     Image {
                                         id: big
                                         anchors.fill: parent
-                                        source: row.opened && row.modelData.clip ? clips.thumbs[row.modelData.clip] ?? "" : ""
+                                        source: (row.opened || preview.height > 0) && row.modelData.clip ? clips.thumbs[row.modelData.clip] ?? "" : ""
                                         sourceSize.width: 1000
                                         fillMode: Image.PreserveAspectFit
+                                        mipmap: true
                                         asynchronous: true
                                     }
                                 }
