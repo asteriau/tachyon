@@ -25,6 +25,8 @@ PopupWindow {
         leaving = true;
         rise.stop();
         fall.start();
+        if (menu.item)
+            menu.item.leave();
     }
 
     anchor.window: barWindow
@@ -113,8 +115,17 @@ PopupWindow {
                         onTapped: (point, button) => {
                             const it = cell.modelData;
                             if (button === Qt.RightButton || button === Qt.LeftButton && it.onlyMenu) {
-                                if (it.hasMenu)
-                                    root.menuFor = { item: it, x: cell.mapToItem(root.contentItem, 0, 0).x };
+                                if (root.menuFor && root.menuFor.item === it && menu.item)
+                                    menu.item.leave();
+                                else if (it.hasMenu) {
+                                    const next = { item: it, x: cell.mapToItem(root.contentItem, 0, 0).x };
+                                    if (menu.item && menu.item.leaving) {
+                                        root.menuFor = null;
+                                        Qt.callLater(() => root.menuFor = next);
+                                    } else {
+                                        root.menuFor = next;
+                                    }
+                                }
                                 return;
                             }
                             if (button === Qt.MiddleButton)
@@ -139,6 +150,7 @@ PopupWindow {
             atX: root.menuFor.x
             atTop: root.atTop
             onDone: root.dismissed()
+            onGone: root.menuFor = null
         }
     }
 }

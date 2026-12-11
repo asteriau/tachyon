@@ -12,7 +12,18 @@ PopupWindow {
     required property bool atTop
     property var stack: [handle]
 
+    property bool leaving: false
+
     signal done
+    signal gone
+
+    function leave(): void {
+        if (leaving)
+            return;
+        leaving = true;
+        rise.stop();
+        fall.start();
+    }
 
     anchor.window: parentWindow
     anchor.rect.x: atX
@@ -28,8 +39,28 @@ PopupWindow {
     }
 
     Panel {
+        id: panel
+
+        property real dy: root.atTop ? -8 : 8
+
         x: 28
-        y: 28
+        y: 28 + dy
+        opacity: 0
+        Component.onCompleted: rise.start()
+
+        ParallelAnimation {
+            id: rise
+            NumberAnimation { target: panel; property: "opacity"; to: 1; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease }
+            NumberAnimation { target: panel; property: "dy"; to: 0; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease }
+        }
+
+        ParallelAnimation {
+            id: fall
+            NumberAnimation { target: panel; property: "opacity"; to: 0; duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+            NumberAnimation { target: panel; property: "dy"; to: root.atTop ? -8 : 8; duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+            onFinished: root.gone()
+        }
+
         width: root.width - 56
         height: list.implicitHeight + 8
         color: Theme.light ? "#f2eeee" : Theme.c.p3
