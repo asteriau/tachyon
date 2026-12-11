@@ -18,8 +18,9 @@ Item {
     }
 
     Shade {
+        x: 2
         y: 3
-        width: parent.width
+        width: parent.width - 4
         height: 32
         lit: hover.hovered || ShellState.calendar
     }
