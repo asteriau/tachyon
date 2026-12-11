@@ -9,7 +9,7 @@ Column {
     property bool input: false
     readonly property PwNode main: input ? Audio.source : Audio.sink
     readonly property var devices: Pipewire.nodes.values.filter(n => n.audio && !n.isStream && n.isSink === !root.input)
-    readonly property var apps: Pipewire.nodes.values.filter(n => n.audio && n.isStream && n.isSink === root.input)
+    readonly property var apps: Pipewire.nodes.values.filter(n => n.audio && n.isStream && n.isSink === !root.input)
 
     width: parent?.width ?? 380
 
