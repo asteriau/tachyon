@@ -8,8 +8,17 @@ Item {
     id: root
 
     property bool unread: false
+    property real dot: unread ? 1 : 0
 
-    implicitWidth: row.implicitWidth + 16
+    Behavior on dot {
+        NumberAnimation {
+            duration: 350
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.ease
+        }
+    }
+
+    implicitWidth: row.implicitWidth + 16 + 10 * dot
     implicitHeight: 38
 
     Shade {
@@ -66,21 +75,18 @@ Item {
             height: 20
             name: Audio.muted || Audio.volume <= 0 ? "volume_off" : "volume_up"
         }
+    }
 
-        Item {
-            visible: root.unread
-            width: 5 + 5 - 7
-            height: 38
-
-            Rectangle {
-                x: 5 - 7
-                y: 16
-                width: 5
-                height: 5
-                radius: 2.5
-                color: Theme.c.accent
-            }
-        }
+    Rectangle {
+        x: row.x + row.width + 5
+        y: 16
+        width: 5
+        height: 5
+        radius: 2.5
+        visible: root.dot > 0
+        opacity: root.dot
+        scale: root.dot
+        color: Theme.c.accent
     }
 
     HoverHandler {
