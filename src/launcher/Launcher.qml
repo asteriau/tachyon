@@ -665,9 +665,10 @@ Scope {
                                 spacing: 8
 
                                 ClippingRectangle {
+                                    readonly property real ratio: big.implicitWidth > 0 ? big.implicitHeight / big.implicitWidth : 0.5625
                                     visible: (row.modelData.clip ?? "") !== ""
-                                    width: parent.width
-                                    height: visible ? Math.min(160, big.implicitHeight > 0 ? width * big.implicitHeight / big.implicitWidth : 160) : 0
+                                    height: visible ? Math.min(160, parent.width * ratio) : 0
+                                    width: Math.min(parent.width, height / ratio)
                                     radius: 6
                                     color: Theme.c.p3
 
@@ -676,7 +677,7 @@ Scope {
                                         anchors.fill: parent
                                         source: row.opened && row.modelData.clip ? clips.thumbs[row.modelData.clip] ?? "" : ""
                                         sourceSize.width: 1000
-                                        fillMode: Image.PreserveAspectCrop
+                                        fillMode: Image.PreserveAspectFit
                                         asynchronous: true
                                     }
                                 }
