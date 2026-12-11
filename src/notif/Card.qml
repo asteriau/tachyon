@@ -21,6 +21,8 @@ Item {
     readonly property bool imageIsIcon: rawImage.startsWith("image://icon/")
     readonly property string image: imageIsIcon || pic.status === Image.Error ? "" : rawImage
     readonly property string appIcon: {
+        if (glyph)
+            return "";
         const i = n?.appIcon || (imageIsIcon ? rawImage.slice(13) : "");
         if (i)
             return i.startsWith("/") || i.includes("://") ? i : Quickshell.iconPath(i, true);
