@@ -234,11 +234,31 @@ Scope {
                         height: list.count ? list.height + 8 : 92
 
                         Column {
+                            id: empty
+                            property bool dnd: Notifs.dnd
+                            property real face: 1
                             anchors.centerIn: parent
                             anchors.verticalCenterOffset: 3
                             spacing: 8
                             opacity: list.count ? 0 : 1
                             visible: opacity > 0
+
+                            Connections {
+                                target: Notifs
+                                function onDndChanged() {
+                                    if (empty.opacity > 0)
+                                        quiet.restart();
+                                    else
+                                        empty.dnd = Notifs.dnd;
+                                }
+                            }
+
+                            SequentialAnimation {
+                                id: quiet
+                                NumberAnimation { target: empty; property: "face"; to: 0; duration: 110; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.exit }
+                                ScriptAction { script: empty.dnd = Notifs.dnd }
+                                NumberAnimation { target: empty; property: "face"; to: 1; duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.effects }
+                            }
 
                             Behavior on opacity {
                                 NumberAnimation {
@@ -250,7 +270,8 @@ Scope {
 
                             Icon {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                name: Notifs.dnd ? "notifications_paused" : "notifications"
+                                name: empty.dnd ? "notifications_paused" : "notifications"
+                                opacity: empty.face
                                 size: 26
                                 color: Theme.c.fg3
                             }
@@ -260,7 +281,8 @@ Scope {
                                 style: Text.Normal
                                 size: 14
                                 color: Theme.c.fg2
-                                text: Notifs.dnd ? "Notifications paused" : "No notifications"
+                                text: empty.dnd ? "Notifications paused" : "No notifications"
+                                opacity: empty.face
                             }
                         }
 
