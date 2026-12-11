@@ -15,7 +15,8 @@ Singleton {
     }
 
     function sleep(): void {
-        Quickshell.execDetached(["systemctl", "suspend"]);
+        Idle.dpms(true);
+        Quickshell.execDetached(["sh", "-c", "sleep 1; systemctl suspend"]);
     }
 
     function hibernate(): void {
