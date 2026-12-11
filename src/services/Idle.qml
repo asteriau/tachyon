@@ -1,5 +1,6 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -22,7 +23,21 @@ Singleton {
         onIsIdleChanged: if (isIdle) ShellState.lock = true
     }
 
+    Connections {
+        target: Quickshell
+        function onScreensChanged() {
+            wake.restart();
+        }
+    }
+
+    Timer {
+        id: wake
+        interval: 1000
+        onTriggered: if (!off.isIdle) root.dpms(true)
+    }
+
     IdleMonitor {
+        id: off
         enabled: root.armed && Config.options.idleOff > 0
         timeout: Config.options.idleOff * 60
         onIsIdleChanged: root.dpms(!isIdle)
