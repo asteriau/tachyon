@@ -104,7 +104,8 @@ PanelWindow {
             }
 
             Workspaces {
-                x: 10
+                x: 20 - (slot - 13) / 2
+                reach: ends.width - 8
                 monitor: root.monitor
             }
         }

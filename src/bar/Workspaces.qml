@@ -7,6 +7,8 @@ Row {
     id: root
 
     required property HyprlandMonitor monitor
+    property real reach: 0
+    readonly property real slot: Config.options.wsShown > 1 ? Math.max(32, (reach - 13) / (Config.options.wsShown - 1)) : 32
     readonly property int active: monitor?.activeWorkspace?.id ?? 1
     readonly property var occupied: Hyprland.workspaces.values.filter(w => w.toplevels.values.length > 0).map(w => w.id)
 
@@ -28,7 +30,7 @@ Row {
             readonly property bool lit: state === "act" || hover.hovered
             readonly property bool empty: root.occupied.indexOf(ws) === -1
 
-            width: 32
+            width: root.slot
             height: 38
 
             Rectangle {
