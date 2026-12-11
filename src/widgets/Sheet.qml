@@ -17,6 +17,8 @@ PanelWindow {
     property real fullH: 100
     property string name: "sheet"
     property bool centered: false
+    property bool floating: false
+    readonly property real gap: floating ? 10 : 0
     default property alias content: inner.data
     readonly property bool atTop: Config.options.barPos === "top"
     readonly property bool open: want && shown
@@ -44,18 +46,18 @@ PanelWindow {
         const s = bar ? bar.span(win.source) : null;
         if (!s)
             return centered ? 140 : 60;
-        return centered ? s.w : (bar.width - s.x);
+        return centered ? s.w : Math.max(24, bar.width - s.x - gap);
     }
 
     function docked(): bool {
-        return !centered && ((name !== "sidebar" && ShellState.sidebar) || (name !== "calendar" && ShellState.calendar));
+        return !centered && !floating && ((name !== "sidebar" && ShellState.sidebar) || (name !== "calendar" && ShellState.calendar));
     }
 
     function begin(): void {
         if (!open)
             return;
         const h = ShellState.handoff;
-        const near = !centered && h && h.name !== name && Date.now() - h.time < 150;
+        const near = !centered && !floating && h && !h.floating && h.name !== name && Date.now() - h.time < 150;
         hold.stop();
         holding = false;
         inAnim.stop();
@@ -130,6 +132,7 @@ PanelWindow {
         if (!centered)
             ShellState.handoff = {
                 name: name,
+                floating: floating,
                 w: sheet.width,
                 h: sheet.height,
                 time: Date.now()
@@ -157,7 +160,7 @@ PanelWindow {
     margins.bottom: 38
     margins.top: 38
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: sheetWidth + (centered ? 2 : 1) * (16 + 24)
+    implicitWidth: sheetWidth + gap + (centered ? 2 : 1) * (16 + 24)
     implicitHeight: (screen?.height ?? 1080) - 38
     color: "transparent"
     visible: want || t > 0 || gate.running || inAnim.running || outAnim.running
@@ -264,16 +267,16 @@ PanelWindow {
 
         readonly property real r: win.aR + (16 - win.aR) * win.t
 
-        x: win.centered ? (parent.width - width) / 2 : parent.width - width
-        y: win.atTop ? 0 : parent.height - height
+        x: win.centered ? (parent.width - width) / 2 : parent.width - width - win.gap
+        y: win.atTop ? win.gap : parent.height - height - win.gap
         width: Math.max(0, win.aW + (win.sheetWidth - win.aW) * win.t)
         height: Math.max(0, win.aH + (win.shownH - win.aH) * win.t)
         visible: height > 0.5
         color: Theme.c.bg
-        topLeftRadius: win.atTop ? 0 : r
-        bottomLeftRadius: win.atTop ? r : 0
-        topRightRadius: win.centered && !win.atTop ? r : 0
-        bottomRightRadius: win.centered && win.atTop ? r : 0
+        topLeftRadius: win.floating || !win.atTop ? r : 0
+        bottomLeftRadius: win.floating || win.atTop ? r : 0
+        topRightRadius: win.floating || (win.centered && !win.atTop) ? r : 0
+        bottomRightRadius: win.floating || (win.centered && win.atTop) ? r : 0
         clip: true
 
         Item {
@@ -300,9 +303,9 @@ PanelWindow {
 
         x: sheet.x - s
         y: win.atTop ? 0 : parent.height - s
-        width: s
+        width: win.floating ? 0 : s
         height: s
-        visible: sheet.visible
+        visible: !win.floating && sheet.visible
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

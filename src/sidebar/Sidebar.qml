@@ -109,6 +109,7 @@ Scope {
             name: "sidebar"
             want: ShellState.sidebar
             source: "status"
+            floating: true
             sheetWidth: 400
             fullH: content.implicitHeight + 20
             onDismissed: ShellState.sidebar = false
