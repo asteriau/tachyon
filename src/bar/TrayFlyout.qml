@@ -37,7 +37,7 @@ PopupWindow {
 
     HyprlandFocusGrab {
         active: true
-        windows: [root]
+        windows: menu.item ? [root, menu.item] : [root]
         onCleared: root.dismissed()
     }
 
@@ -130,6 +130,7 @@ PopupWindow {
     }
 
     LazyLoader {
+        id: menu
         active: root.menuFor !== null
 
         TrayMenu {

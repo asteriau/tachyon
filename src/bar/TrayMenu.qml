@@ -82,7 +82,6 @@ PopupWindow {
 
                         MenuRow {
                             readonly property QsMenuEntry e: slot.modelData
-                            enabled: e.enabled
                             label: e.text.replace(/_(?!_)/g, "")
                             image: e.icon
                             checked: e.buttonType !== QsMenuButtonType.None && e.checkState === Qt.Checked
