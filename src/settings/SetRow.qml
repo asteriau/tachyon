@@ -1,6 +1,6 @@
 import QtQuick
-import QtQuick.Dialogs
 import Quickshell
+import Quickshell.Io
 import qs.common
 import qs.widgets
 import "pages.js" as P
@@ -280,12 +280,18 @@ Item {
             }
         }
 
-        FileDialog {
+        Process {
             id: picker
-            title: "Choose a picture"
-            nameFilters: ["Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"]
-            currentFolder: "file://" + (root.o.wallpaper ? root.o.wallpaper.slice(0, root.o.wallpaper.lastIndexOf("/")) : Quickshell.env("HOME") + "/Pictures")
-            onAccepted: Config.set("wallpaper", decodeURIComponent(String(selectedFile).replace(/^file:\/\//, "")))
+            readonly property string cur: (root.o.wallpaper || "").replace(/^~/, Quickshell.env("HOME"))
+            readonly property string from: cur ? cur.slice(0, cur.lastIndexOf("/")) : Quickshell.env("HOME") + "/Pictures"
+            function open(): void {
+                if (!running)
+                    running = true;
+            }
+            command: ["kdialog", "--getopenfilename", from, "image/png image/jpeg image/webp image/bmp", "--title", "Choose wallpaper"]
+            stdout: StdioCollector {
+                onStreamFinished: if (text.trim()) Config.set("wallpaper", text.trim())
+            }
         }
     }
 }

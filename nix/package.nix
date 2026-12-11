@@ -16,6 +16,7 @@
   pulseaudio,
   libnotify,
   xdg-utils,
+  kdePackages,
   unicode-emoji,
   quickshell,
   fonts,
@@ -97,6 +98,7 @@ stdenvNoCC.mkDerivation {
             pulseaudio
             libnotify
             xdg-utils
+            kdePackages.kdialog
           ]
           ++ extraRuntimeInputs
         )
