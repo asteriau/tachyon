@@ -47,7 +47,17 @@ Singleton {
     }
 
     Process {
+        id: sunset
         running: root.on
         command: ["hyprsunset", "-t", String(root.temperature)]
+    }
+
+    onTemperatureChanged: if (sunset.running)
+        push.restart()
+
+    Timer {
+        id: push
+        interval: 40
+        onTriggered: Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", String(root.temperature)])
     }
 }
