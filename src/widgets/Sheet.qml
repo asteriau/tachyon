@@ -50,14 +50,14 @@ PanelWindow {
     }
 
     function docked(): bool {
-        return !centered && !floating && ((name !== "sidebar" && ShellState.sidebar) || (name !== "calendar" && ShellState.calendar));
+        return !centered && ((name !== "sidebar" && ShellState.sidebar) || (name !== "calendar" && ShellState.calendar));
     }
 
     function begin(): void {
         if (!open)
             return;
         const h = ShellState.handoff;
-        const near = !centered && !floating && h && !h.floating && h.name !== name && Date.now() - h.time < 150;
+        const near = !centered && h && !!h.floating === floating && h.name !== name && Date.now() - h.time < 150;
         hold.stop();
         holding = false;
         inAnim.stop();
@@ -332,9 +332,9 @@ PanelWindow {
 
         x: sheet.x + sheet.width
         y: win.atTop ? 0 : parent.height - s
-        width: s
+        width: win.floating ? 0 : s
         height: s
-        visible: win.centered && sheet.visible
+        visible: win.centered && !win.floating && sheet.visible
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

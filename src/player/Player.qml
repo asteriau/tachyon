@@ -101,6 +101,7 @@ Scope {
 
             name: "player"
             centered: true
+            floating: true
             want: ShellState.player
             source: "song"
             sheetWidth: 400

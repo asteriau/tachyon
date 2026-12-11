@@ -37,6 +37,7 @@ Scope {
             name: "calendar"
             want: ShellState.calendar
             source: "clock"
+            floating: true
             sheetWidth: 312
             fullH: body.implicitHeight + 4
             onDismissed: ShellState.calendar = false
