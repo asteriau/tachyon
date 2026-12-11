@@ -19,6 +19,7 @@ Item {
     readonly property bool paused: !(player?.isPlaying ?? false)
     readonly property Item pill: shade
     readonly property real titleWidth: Math.min(329, label.implicitWidth)
+    readonly property real titleX: Math.round((width - titleWidth) / 2)
 
     visible: opacity > 0
     opacity: title !== "" && !Recorder.active ? 1 : 0
@@ -78,9 +79,9 @@ Item {
 
     Shade {
         id: shade
-        x: label.x - 39
+        x: root.titleX - 35
         y: 3
-        width: root.titleWidth + 51
+        width: root.titleWidth + 47
         height: 32
         lit: hover.hovered || ShellState.player
     }
@@ -111,7 +112,7 @@ Item {
 
     ClippingRectangle {
         id: disc
-        x: label.x - 36
+        x: root.titleX - 32
         y: 6
         width: 26
         height: 26
@@ -149,28 +150,34 @@ Item {
         }
     }
 
-    Ink {
-        target: label
-    }
-
-    Label {
-        id: label
-        x: Math.round((root.width - root.titleWidth) / 2)
-        width: root.titleWidth
+    Item {
+        id: titleBox
+        readonly property bool long: label.implicitWidth > 330
+        x: root.titleX - 14
+        width: root.titleWidth + 14
         height: 38
-        text: root.shownTitle
-        weight: 450
-        opacity: root.face
         clip: true
-        color: root.paused ? Theme.c.fg2 : Theme.c.fg
-        Behavior on color { ColorAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
-    }
+        layer.enabled: long
+        layer.effect: ShaderEffect {
+            property real from: 1 - 36 / titleBox.width
+            fragmentShader: Qt.resolvedUrl("../shaders/fade.frag.qsb")
+        }
 
-    FadeEnd {
-        x: label.x + label.width - width
-        height: 38
-        base: hover.hovered || ShellState.player ? Theme.c.p3 : Theme.c.bg
-        visible: label.implicitWidth > 330
+        Ink {
+            target: label
+        }
+
+        Label {
+            id: label
+            x: 14
+            width: root.titleWidth
+            height: 38
+            text: root.shownTitle
+            weight: 450
+            opacity: root.face
+            color: root.paused ? Theme.c.fg2 : Theme.c.fg
+            Behavior on color { ColorAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
+        }
     }
 
     Item {
