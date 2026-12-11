@@ -28,6 +28,8 @@ Item {
         return e ? Quickshell.iconPath(e.icon, true) : "";
     }
 
+    readonly property string glyph: ({ Screenshot: "photo_camera", Recorder: String.fromCodePoint(0xf679) })[group.app] ?? ""
+
     signal hovered(bool on)
 
     width: 380
@@ -182,7 +184,7 @@ Item {
         }
 
         Rectangle {
-            visible: root.image !== "" && root.appIcon !== ""
+            visible: root.image !== "" && (root.appIcon !== "" || root.glyph !== "")
             x: 22
             y: 22
             width: 19
@@ -191,9 +193,20 @@ Item {
             color: Theme.c.bg
 
             IconImage {
+                visible: root.appIcon !== ""
                 anchors.centerIn: parent
                 implicitSize: 16
                 source: root.appIcon
+            }
+
+            Icon {
+                visible: root.appIcon === ""
+                anchors.centerIn: parent
+                name: root.glyph
+                size: 13
+                fill: 1
+                style: Text.Normal
+                color: Theme.c.fg
             }
         }
 
@@ -211,7 +224,7 @@ Item {
 
             Icon {
                 anchors.centerIn: parent
-                name: root.latest.critical ? "warning" : "notifications"
+                name: root.latest.critical ? "warning" : root.glyph || "notifications"
                 size: 20
                 style: Text.Normal
                 color: root.latest.critical ? Theme.c.red : Theme.c.fg2
