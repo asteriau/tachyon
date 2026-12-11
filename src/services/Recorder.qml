@@ -26,6 +26,7 @@ Singleton {
         since = Date.now();
         secs = 0;
         proc.running = true;
+        notify("Recording started", "Press the record key again to stop");
     }
 
     function withSound(args: list<string>): void {
@@ -41,6 +42,10 @@ Singleton {
         withSound(["-o", output]);
     }
 
+    function notify(title: string, body: string): void {
+        Quickshell.execDetached(["notify-send", "-a", "Recorder", title, body]);
+    }
+
     function stop(): void {
         if (proc.running)
             proc.signal(2);
@@ -48,7 +53,10 @@ Singleton {
 
     Process {
         id: proc
-        onExited: root.secs = 0
+        onExited: {
+            root.secs = 0;
+            Quickshell.execDetached(["sh", "-c", "if [ -s \"$1\" ]; then notify-send -a Recorder \"Recording saved\" \"Saved to $2\"; else notify-send -a Recorder \"Recording failed\" \"Nothing was saved\"; fi", "sh", root.file, root.file.replace(Quickshell.env("HOME"), "~")]);
+        }
     }
 
     Process {

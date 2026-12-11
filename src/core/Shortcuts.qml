@@ -43,6 +43,10 @@ Scope {
             else
                 Recorder.screen(Hyprland.focusedMonitor?.name ?? "");
             break;
+        case "screenshot":
+        case "screenshot-save":
+            Shot.screen(Hyprland.focusedMonitor?.name ?? "", name === "screenshot-save");
+            break;
         case "emoji":
             ShellState.launcherTab = "apps";
             ShellState.launcherQuery = Config.options.prefixes?.emoji ?? ":";
@@ -60,7 +64,7 @@ Scope {
     }
 
     Variants {
-        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "record-screen", "emoji", "lock", "settings", "reload"]
+        model: ["launcher", "clipboard", "sidebar", "player", "session", "cheatsheet", "region", "record", "record-screen", "screenshot", "screenshot-save", "emoji", "lock", "settings", "reload"]
 
         GlobalShortcut {
             required property string modelData

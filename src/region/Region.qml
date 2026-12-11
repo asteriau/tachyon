@@ -31,10 +31,7 @@ Scope {
                 Recorder.start(r.x, r.y, r.w, r.h);
                 return;
             }
-            const dir = Config.options.shotPath;
-            const file = dir ? Recorder.path(dir, "Screenshot", "png") : "";
-            const g = r.x + "," + r.y + " " + r.w + "x" + r.h;
-            Quickshell.execDetached(["sh", "-c", file ? "mkdir -p \"$(dirname \"$2\")\" && grim -g \"$1\" - | tee \"$2\" | wl-copy -t image/png" : "grim -g \"$1\" - | wl-copy -t image/png", "sh", g, file]);
+            Shot.region(r.x, r.y, r.w, r.h);
         }
     }
 
