@@ -20,9 +20,13 @@ Scope {
     property int added: 0
     property int shakes: 0
     property string tried: ""
+    property string queued: ""
+    property bool queuedSubmit: false
 
     function begin(fromBoot: bool): void {
         text = "";
+        queued = "";
+        queuedSubmit = false;
         bad = false;
         busy = false;
         resting = false;
@@ -49,10 +53,16 @@ Scope {
     }
 
     function fail(): void {
-        text = "";
-        bad = true;
+        text = queued;
+        added = 0;
+        bad = queued === "";
         busy = false;
         shakes++;
+        queued = "";
+        if (queuedSubmit) {
+            queuedSubmit = false;
+            Qt.callLater(submit);
+        }
     }
 
     function key(e: var): void {
@@ -66,8 +76,17 @@ Scope {
             const shift = (e.modifiers & Qt.ShiftModifier) !== 0;
             caps = (ch === ch.toUpperCase()) !== shift;
         }
-        if (busy)
+        if (busy) {
+            if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+                queuedSubmit = queued.length > 0;
+            else if (e.key === Qt.Key_Backspace)
+                queued = (e.modifiers & Qt.ControlModifier) ? "" : queued.slice(0, -1);
+            else if (e.key === Qt.Key_Escape)
+                queued = "";
+            else if (ch.length && ch.charCodeAt(0) >= 32 && !(e.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier)))
+                queued += ch;
             return;
+        }
         if (e.key === Qt.Key_Escape)
             text = "";
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
@@ -144,6 +163,8 @@ Scope {
 
         onCompleted: result => {
             if (result === PamResult.Success) {
+                root.queued = "";
+                root.queuedSubmit = false;
                 if (Config.options.keyring)
                     keyring.running = true;
                 else
