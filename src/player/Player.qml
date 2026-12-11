@@ -145,9 +145,20 @@ Scope {
                 property real weight: 410
                 readonly property bool over: first.implicitWidth > width
                 readonly property bool go: over && win.open
+                property bool moving: false
+                property real lead: moving ? 24 : 0
+
+                Behavior on lead {
+                    NumberAnimation {
+                        duration: 300
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curves.effects
+                    }
+                }
 
                 function sync(): void {
                     run.stop();
+                    moving = false;
                     line.x = 0;
                     if (go)
                         run.start();
@@ -155,6 +166,12 @@ Scope {
 
                 width: parent.width
                 clip: true
+                layer.enabled: over
+                layer.effect: ShaderEffect {
+                    property real lo: mq.lead / mq.width
+                    property real hi: 24 / mq.width
+                    fragmentShader: Qt.resolvedUrl("../shaders/edges.frag.qsb")
+                }
                 onTextChanged: sync()
                 onGoChanged: sync()
 
@@ -189,6 +206,10 @@ Scope {
                     id: run
 
                     PauseAnimation { duration: 3000 }
+
+                    ScriptAction {
+                        script: mq.moving = true
+                    }
 
                     NumberAnimation {
                         target: line
