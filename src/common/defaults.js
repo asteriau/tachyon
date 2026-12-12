@@ -14,9 +14,9 @@ var schema = {
     autoSuspend: { def: true, kind: "bool" },
     suspendAt: { def: 3, kind: "int", min: 1, max: 20, step: 1 },
     batFull: { def: 100, kind: "int", min: 80, max: 100, step: 1 },
-    idleLock: { def: 5, kind: "int", min: 0, max: 60, step: 1 },
-    idleOff: { def: 10, kind: "int", min: 0, max: 60, step: 1 },
-    idleSuspend: { def: 30, kind: "int", min: 0, max: 120, step: 5 },
+    idleLock: { def: 5, kind: "int", min: 0, max: 120, step: 1 },
+    idleOff: { def: 10, kind: "int", min: 0, max: 120, step: 1 },
+    idleSuspend: { def: 30, kind: "int", min: 0, max: 120, step: 1 },
 
     wsShown: { def: 5, kind: "int", min: 1, max: 10, step: 1 },
     barSome: { def: false, kind: "bool" },
