@@ -10,14 +10,11 @@ var dark = {
     fg2: "#9a9595",
     fg3: "#6f6b6b",
     accent: "#8da3b9",
-    ink: "#151515",
     red: "#b66467",
     green: "#8c977d",
     dotEmpty: "#2e2e2e",
     ws: "#252525",
     hair: Qt.rgba(232 / 255, 227 / 255, 227 / 255, .07),
-    ctl: Qt.rgba(232 / 255, 227 / 255, 227 / 255, .06),
-    sel: "#2e2e2e",
     ring: Qt.rgba(74 / 255, 70 / 255, 68 / 255, .47)
 };
 
@@ -31,14 +28,11 @@ var light = {
     fg2: "#504c4c",
     fg3: "#6b6767",
     accent: "#8da3b9",
-    ink: "#151515",
     red: "#b66467",
     green: "#8c977d",
     dotEmpty: "#d4cfcf",
     ws: "#d6d1d1",
     hair: Qt.rgba(21 / 255, 21 / 255, 21 / 255, .08),
-    ctl: Qt.rgba(21 / 255, 21 / 255, 21 / 255, .06),
-    sel: "#f6f3f3",
     ring: Qt.rgba(21 / 255, 21 / 255, 21 / 255, .1)
 };
 

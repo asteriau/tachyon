@@ -1,111 +1,175 @@
 .pragma library
 
 function sw(k, label, desc, o) {
-    return Object.assign({ t: "sw", k: k, label: label, desc: desc }, o || {});
+    return Object.assign({ t: "sw", k: k, label: label, desc: desc || "" }, o || {});
 }
 
-function st(k, label, desc, min, max, step, unit, o) {
-    return Object.assign({ t: "step", k: k, label: label, desc: desc, min: min, max: max, step: step, unit: unit }, o || {});
+function level(k, label, o) {
+    return Object.assign({ t: "level", k: k, label: label, desc: "" }, o || {});
 }
 
-function sg(k, label, desc, opts, o) {
-    return Object.assign({ t: "seg", k: k, label: label, desc: desc, opts: opts }, o || {});
+function pair(k, label, desc, opts) {
+    return { t: "pair", k: k, label: label, desc: desc, opts: opts };
 }
 
-function fd(k, label, desc, ph, o) {
-    return Object.assign({ t: "field", k: k, label: label, desc: desc, ph: ph }, o || {});
+function field(k, label, desc, ph) {
+    return { t: "field", k: k, label: label, desc: desc, ph: ph };
 }
 
-var pages = [
-    { name: "Quick", icon: "instant_mix", sub: "The few things you’ll actually change.", secs: [
-        { title: "Wallpaper and colours", icon: "format_paint", rows: [{ t: "wall", label: "Current wallpaper", desc: "" },
-            sg("theme", "Appearance", "Light mode is for masochists.", [["dark", "Dark", "dark_mode"], ["light", "Light", "light_mode"]])] },
-        { title: "Bar", icon: "screenshot_monitor", rows: [
-            sg("barPos", "Position", "", [["top", "Top"], ["bottom", "Bottom"]]),
-            sw("barHide", "Hide automatically", "It poofs then appears again when you hover over it.")] }
-    ] },
-    { name: "General", icon: "browse", sub: "The things you’ll set once and forget.", secs: [
-        { title: "Audio", icon: "volume_up", rows: [
-            sw("earbang", "Protect your ears", "Stops sudden jumps in volume and caps how loud it goes."),
-            st("maxInc", "Largest single step", "", 1, 50, 1, "%", { dep: "earbang", indent: true }),
-            st("volLimit", "Volume limit", "", 10, 150, 5, "%", { dep: "earbang", indent: true })] },
-        { title: "Battery", icon: "battery_android_full", rows: [
-            st("batLow", "Low warning", "A notification when the battery drops to this.", 5, 50, 1, "%"),
-            st("batCrit", "Critical warning", "", 1, 30, 1, "%"),
-            sw("autoSuspend", "Suspend when nearly empty", "Saves your session before the battery dies."),
-            st("suspendAt", "Suspend at", "", 1, 20, 1, "%", { dep: "autoSuspend", indent: true }),
-            st("batFull", "Full warning", "Tells you to unplug. At 100% it says nothing.", 80, 100, 1, "%")] },
-        { title: "When idle", icon: "bedtime", rows: [
-            st("idleLock", "Lock after", "Keep awake in the sidebar pauses all three.", 0, 60, 1, "min"),
-            st("idleOff", "Screen off after", "", 0, 60, 1, "min"),
-            st("idleSuspend", "Suspend after", "", 0, 120, 5, "min")] }
-    ] },
-    { name: "Bar", icon: "toast", sub: "It’s a bar. There isn’t much to it.", secs: [
-        { title: "Workspaces", icon: "workspaces", rows: [
-            st("wsShown", "Workspaces shown", "", 1, 10, 1, "")] },
-        { title: "Monitors", icon: "monitor", rows: [
-            sw("barSome", "Only on some monitors", ""),
-            fd("barMons", "Monitors", "Separate them with commas.", "e.g. DP-1, HDMI-A-1", { dep: "barSome", indent: true, w: 220 })] }
-    ] },
-    { name: "Interface", icon: "bottom_app_bar", sub: "The bits that pop up over everything else.", secs: [
-        { title: "Lock screen", icon: "lock", rows: [
-            sw("lockBoot", "Lock when you log in", "Shows the lock screen at startup, so it doubles as your login screen."),
-            sw("keyring", "Also unlock the keyring", "Stops the really annoying popup.")] },
-        { title: "Sidebar", icon: "right_panel_open", rows: [
-            sw("corner", "Open from the corner", "Hover bottom right to open the sidebar."),
-            sw("cornerScroll", "Scroll there for volume", "", { dep: "corner", indent: true })] },
-        { title: "Notifications", icon: "notifications", rows: [
-            st("notifTimeout", "Stay on screen for", "When the app doesn’t say how long.", 1, 30, 1, "s"),
-            sw("notifMon", "Only on one monitor", ""),
-            fd("notifMonName", "Monitor", "", "e.g. DP-1", { dep: "notifMon", indent: true, w: 160 })] },
-        { title: "On-screen display", icon: "voting_chip", rows: [
-            st("osdTimeout", "Stay on screen for", "The volume and brightness display.", 0.5, 5, 0.5, "s")] },
-        { title: "Region selector", icon: "screenshot_frame_2", rows: [
-            sw("hintWin", "Highlight windows", "Hover a window, the bar or a popup to take all of it with one click.")] }
-    ] },
-    { name: "Services", icon: "settings", sub: "Where things get saved, and how they get found.", secs: [
-        { title: "Save paths", icon: "file_open", rows: [
-            fd("shotPath", "Screenshots", "Leave it empty to only copy them.", "~/Pictures/Screenshots"),
-            fd("recPath", "Recordings", "", "~/Videos")] },
-        { title: "Search", icon: "search", rows: [
-            sw("typo", "Forgive typos", "Finds apps even when you misspell them, though acronyms like GIMP may stop working."),
-            { t: "prefixes", label: "Prefixes", desc: "Start a search with one of these to search something else." },
-            fd("webUrl", "Web search", "Your query goes on the end.", "https://")] }
-    ] },
-    { name: "About", icon: "info", about: true }
+function sub(text) {
+    return { t: "sub", text: text };
+}
+
+function prefix(k, label, icon) {
+    return { t: "prefix", k: k, label: label, icon: icon };
+}
+
+function fact(label, src) {
+    return { t: "fact", label: label, src: src };
+}
+
+var engines = [
+    ["DuckDuckGo", "https://duckduckgo.com/?q="],
+    ["Google", "https://www.google.com/search?q="],
+    ["Kagi", "https://kagi.com/search?q="],
+    ["Startpage", "https://www.startpage.com/do/search?q="],
+    ["Brave Search", "https://search.brave.com/search?q="]
 ];
 
-var prefixes = [["Actions", "actions"], ["Clipboard", "clipboard"], ["Emoji", "emoji"], ["Maths", "maths"], ["Commands", "commands"], ["Web", "web"]];
+var pages = [
+    { id: "appearance", name: "Appearance", icon: "palette", secs: [
+        { title: "", rows: [
+            { t: "wall", label: "Wallpaper" },
+            pair("theme", "Colours", "If you use light you’re a masochist.", [["dark", "Dark"], ["light", "Light"]])] }
+    ] },
+    { id: "panels", name: "Panels", icon: "dock_to_bottom", secs: [
+        { title: "Bar", rows: [
+            pair("barPos", "Position", "", [["bottom", "Bottom"], ["top", "Top"]]),
+            level("wsShown", "Workspaces shown")] },
+        { title: "Sidebar", rows: [
+            sw("corner", "Open from the bottom-right corner", "Hover bottom-right to open the sidebar."),
+            sw("cornerScroll", "Scroll in that corner to change the volume", "", { dep: "corner" })] },
+        { title: "Notifications", rows: [
+            level("notifTimeout", "Stay on screen for"),
+            sub("Volume and brightness pop-up"),
+            level("osdTimeout", "Stay on screen for")] }
+    ] },
+    { id: "power", name: "Power", icon: "bolt", secs: [
+        { title: "When idle", rows: [
+            sub("After no input for"),
+            level("idleLock", "Lock the screen", { icon: "lock" }),
+            level("idleOff", "Turn screens off", { icon: "desktop_access_disabled" }),
+            level("idleSuspend", "Sleep", { icon: "bedtime" })] },
+        { title: "Lock screen", rows: [
+            sw("lockBoot", "Lock when you log in", "The lock screen becomes your login screen."),
+            sw("keyring", "Unlock the keyring with the same password", "So apps can read their saved passwords.")] },
+        { title: "Battery", rows: [
+            level("batLow", "Low warning"),
+            level("batCrit", "Very low warning"),
+            { t: "gap" },
+            sw("autoSuspend", "Suspend before it runs out", "Your work stays where you left it."),
+            level("suspendAt", "Suspend at", { dep: "autoSuspend" }),
+            sub("Charging"),
+            level("batFull", "Remind me to unplug at", { desc: "Drag to the end for never" })] }
+    ] },
+    { id: "tools", name: "Tools", icon: "handyman", secs: [
+        { title: "Launcher", rows: [
+            sw("typo", "Forgive typos", "Short names like GIMP may stop matching."),
+            { t: "pick", k: "webUrl", label: "Search the web with" },
+            sub("Prefixes"),
+            { t: "note", text: "Start a search with one of these to search something else." },
+            prefix("actions", "Actions", "bolt"),
+            prefix("clipboard", "Clipboard", "content_paste"),
+            prefix("emoji", "Emoji", "mood"),
+            prefix("maths", "Maths", "calculate"),
+            prefix("commands", "Commands", "terminal"),
+            prefix("web", "The web", "public")] },
+        { title: "Screenshots", rows: [
+            field("shotPath", "Save screenshots to", "Leave empty to only copy them.", "~/Pictures/Screenshots"),
+            field("recPath", "Save recordings to", "", "~/Videos"),
+            sw("hintWin", "Highlight the window under the cursor", "Click it to take the whole window.")] }
+    ] },
+    { id: "about", name: "About", icon: "info", about: true, secs: [
+        { title: "", label: "This computer", rows: [
+            fact("Distro", "distro"), fact("Host", "host"), fact("Window manager", "wm"), fact("Kernel", "kernel"), fact("Up for", "up")] },
+        { title: "", label: "Tachyon", rows: [
+            { t: "link", label: "Source code", logo: "github", url: "https://github.com/asteriau/tachyon" },
+            { t: "link", label: "Buy me a coffee", logo: "kofi", url: "https://ko-fi.com/asteriau" }] }
+    ] }
+];
+
+var idle = [1, 2, 3, 4, 5, 7, 10, 15, 20, 25, 30, 45, 60, 90, 120, 0];
+
+var scales = {
+    idleLock: idle,
+    idleOff: idle,
+    idleSuspend: idle,
+    wsShown: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    notifTimeout: [2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30],
+    osdTimeout: [0.5, 1, 1.5, 2, 3, 4, 5],
+    batLow: [10, 15, 20, 25, 30, 35, 40, 50],
+    batCrit: [2, 3, 4, 5, 6, 8, 10, 15],
+    suspendAt: [1, 2, 3, 4, 5, 7, 10],
+    batFull: [80, 85, 90, 95, 100]
+};
+
+function isIdle(k) {
+    return k === "idleLock" || k === "idleOff" || k === "idleSuspend";
+}
+
+function isNever(k, v) {
+    return (isIdle(k) && v === 0) || (k === "batFull" && v === 100);
+}
+
+function stepOf(k, v) {
+    var s = scales[k], exact = s.indexOf(v);
+    if (exact >= 0)
+        return exact;
+    var best = 0;
+    for (var i = 0; i < s.length; i++)
+        if (!(isIdle(k) && s[i] === 0) && Math.abs(s[i] - v) < Math.abs(s[best] - v))
+            best = i;
+    return best;
+}
+
+function valueText(k, v) {
+    if (isNever(k, v))
+        return "Never";
+    if (isIdle(k)) {
+        if (v < 60)
+            return v + " min";
+        if (v === 60)
+            return "1 hour";
+        return (v % 60 ? (v / 60).toFixed(1) : String(v / 60)) + " hours";
+    }
+    if (k === "notifTimeout" || k === "osdTimeout")
+        return v + " s";
+    if (k === "wsShown")
+        return String(v);
+    return v + "%";
+}
+
+function engineName(url) {
+    for (var i = 0; i < engines.length; i++)
+        if (engines[i][1] === url)
+            return engines[i][0];
+    return "Custom";
+}
+
+function prefixValue(typed, prev) {
+    return typed ? typed.charAt(typed.length - 1) : prev;
+}
 
 function depOn(dep, opts) {
     if (!dep)
         return true;
-    if (dep.charAt(0) === "!")
-        return !opts[dep.slice(1)];
     return !!opts[dep];
 }
 
-function stepValue(v, d, min, max, step) {
-    return Math.min(max, Math.max(min, Math.round((v + step * d) * 10) / 10));
-}
-
-function shown(v, step, unit) {
-    if (unit === "min" && v === 0)
-        return "Never";
-    return step < 1 ? Number(v).toFixed(1) : String(v);
-}
-
-function at(text, term) {
-    if (!text || !term)
-        return -1;
-    var l = String(text).toLowerCase(), i = l.indexOf(term);
-    while (i > 0 && /[A-Za-z0-9À-￿]/.test(l.charAt(i - 1)))
-        i = l.indexOf(term, i + 1);
-    return i;
-}
-
-function hit(text, term) {
-    return at(text, term) >= 0;
+function words(r) {
+    if (r.t === "wall")
+        return "wallpaper picture background";
+    return (r.label || "") + " " + (r.desc || "");
 }
 
 function results(term) {
@@ -113,20 +177,65 @@ function results(term) {
     if (!t)
         return out;
     pages.forEach(function (p) {
-        (p.secs || []).forEach(function (sc) {
-            var all = hit(sc.title, t) || hit(p.name, t);
-            var rows = sc.rows.filter(function (r) {
-                return all || hit(r.label, t) || hit(r.desc, t) || (r.t === "wall" && hit("wallpaper", t));
+        p.secs.forEach(function (sc, si) {
+            var title = sc.title || sc.label || p.name;
+            var all = title.toLowerCase().indexOf(t) >= 0 || p.name.toLowerCase().indexOf(t) >= 0;
+            var rows = [], last = "", n = 0, key = p.id + ":" + si;
+            sc.rows.forEach(function (r) {
+                if (r.t === "sub") {
+                    last = r.text;
+                    return;
+                }
+                if (r.t === "note" || r.t === "gap")
+                    return;
+                var i = n++;
+                if (all || words(r).toLowerCase().indexOf(t) >= 0)
+                    rows.push({ key: key + ":" + i, row: r, sub: last });
             });
             if (rows.length)
-                out.push({ page: p.name, title: sc.title, icon: sc.icon, rows: rows });
+                out.push({ key: key, title: title, page: p.name, rows: rows });
         });
     });
     return out;
 }
 
-function count(groups) {
-    return groups.reduce(function (a, g) { return a + g.rows.length; }, 0);
+function typable(t) {
+    return !!t && !/[\x00-\x1f\x7f]/.test(t) && t.trim() !== "";
+}
+
+function findKey(model, key, gone) {
+    for (var i = 0; i < model.count; i++) {
+        var it = model.get(i);
+        if (it.key === key && it.gone === gone)
+            return i;
+    }
+    return -1;
+}
+
+function syncKeys(model, keys, make) {
+    for (var i = 0; i < model.count; i++) {
+        var it = model.get(i);
+        if (!it.gone && keys.indexOf(it.key) < 0)
+            model.setProperty(i, "gone", true);
+    }
+    keys.forEach(function (k, ki) {
+        if (findKey(model, k, false) >= 0)
+            return;
+        var g = findKey(model, k, true);
+        if (g >= 0) {
+            model.setProperty(g, "gone", false);
+            return;
+        }
+        var at = model.count, rest = keys.slice(ki + 1);
+        for (var r = 0; r < rest.length; r++) {
+            var j = Math.max(findKey(model, rest[r], false), findKey(model, rest[r], true));
+            if (j >= 0) {
+                at = j;
+                break;
+            }
+        }
+        model.insert(at, make(k));
+    });
 }
 
 function uptime(secs) {

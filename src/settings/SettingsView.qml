@@ -9,67 +9,205 @@ Rectangle {
 
     property int cur: 0
     property string term: ""
-    property string shownTerm: ""
-    property int shownPage: 0
-    readonly property bool narrow: width < 900
-    readonly property var groups: P.results(shownTerm)
+    property Item shown: null
+    property bool pend: false
+    property bool swapping: false
+    property bool quiet: false
 
     function go(i: int): void {
-        if (term) {
-            find.text = "";
-            term = "";
-        }
-        if (i === cur && !shownTerm)
+        if (i === cur && shown && !shown.isResults)
             return;
         cur = i;
-        swap();
+        show(pageBody.createObject(pane, { index: i }));
     }
 
-    function swap(): void {
+    function pick(i: int): void {
+        quiet = true;
+        ft.stop();
+        pend = false;
+        if (out.running) {
+            out.stop();
+            swapping = false;
+        }
+        term = "";
+        find.text = "";
+        quiet = false;
+        go(i);
+    }
+
+    function filter(s: string): void {
+        if (quiet)
+            return;
+        const was = !!term;
+        const nq = s.trim();
+        if (!was && !nq)
+            return;
+        term = nq;
+        if (was !== !!nq || pend) {
+            pend = true;
+            ft.restart();
+            return;
+        }
+        if (swapping)
+            return;
+        ft.restart();
+    }
+
+    function swapMode(): void {
+        if (!shown)
+            return;
+        swapping = true;
+        ft.stop();
+        out.target = shown;
         out.restart();
     }
 
-    function search(t: string): void {
-        const was = term;
-        term = t.trim().toLowerCase();
-        if (!term !== !was)
-            swap();
-        else if (term)
-            fade.restart();
+    function arrive(): void {
+        swapping = false;
+        const old = shown;
+        let next;
+        if (term) {
+            next = resultsBody.createObject(pane);
+            next.build(term);
+        } else
+            next = pageBody.createObject(pane, { index: cur });
+        next.opacity = 0;
+        shown = next;
+        old.destroy();
+        inn.target = next;
+        rise.target = next;
+        inn.restart();
+    }
+
+    function show(next: Item): void {
+        const old = shown;
+        shown = next;
+        if (old) {
+            old.enabled = false;
+            leave.createObject(win, { target: old }).start();
+        }
+        enter.createObject(win, { target: next }).start();
     }
 
     color: Look.c.bg
+    focus: true
+    Component.onCompleted: go(0)
 
-    SequentialAnimation {
+    Keys.onPressed: e => {
+        const n = P.pages.length;
+        if (e.modifiers & Qt.ControlModifier) {
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab)
+                win.pick(((win.cur + (e.key === Qt.Key_Backtab || (e.modifiers & Qt.ShiftModifier) ? -1 : 1)) % n + n) % n);
+            else if (e.key === Qt.Key_PageDown)
+                win.pick(Math.min(n - 1, win.cur + 1));
+            else if (e.key === Qt.Key_PageUp)
+                win.pick(Math.max(0, win.cur - 1));
+            else if (e.key === Qt.Key_F) {
+                find.forceActiveFocus();
+                find.selectAll();
+            } else
+                return;
+            e.accepted = true;
+        } else if (e.key === Qt.Key_Escape) {
+            if (find.text)
+                find.text = "";
+            else
+                Qt.quit();
+            e.accepted = true;
+        } else if (P.typable(e.text) && !(e.modifiers & Qt.AltModifier)) {
+            find.forceActiveFocus();
+            find.insert(find.cursorPosition, e.text);
+            e.accepted = true;
+        }
+    }
+
+    Connections {
+        target: win.Window.window
+        function onActiveFocusItemChanged() {
+            const w = win.Window.window;
+            if (w && (!w.activeFocusItem || w.activeFocusItem === w.contentItem))
+                win.forceActiveFocus();
+        }
+    }
+
+    Component {
+        id: pageBody
+        PageBody {
+            anchors.fill: parent
+        }
+    }
+
+    Timer {
+        id: ft
+        interval: 90
+        onTriggered: {
+            if (win.pend) {
+                win.pend = false;
+                win.swapMode();
+            } else if (win.shown && win.shown.isResults)
+                win.shown.update(win.term);
+        }
+    }
+
+    NumberAnimation {
         id: out
+        property: "opacity"
+        to: 0
+        duration: 100
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curves.acc
+        onFinished: win.arrive()
+    }
+
+    ParallelAnimation {
+        id: inn
+        property Item target
         NumberAnimation {
-            target: page
+            target: inn.target
             property: "opacity"
-            to: 0
-            duration: 100
+            from: 0
+            to: 1
+            duration: 220
             easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.curves.acc
+            easing.bezierCurve: Theme.curves.ease
         }
-        ScriptAction {
-            script: {
-                win.shownPage = win.cur;
-                win.shownTerm = win.term;
-                flick.contentY = 0;
-                page.rise = 14;
-            }
+        NumberAnimation {
+            id: rise
+            property: "rise"
+            from: 14
+            to: 0
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curves.dec
         }
+    }
+
+    Component {
+        id: resultsBody
+        ResultsBody {
+            anchors.fill: parent
+        }
+    }
+
+    Component {
+        id: enter
         ParallelAnimation {
+            id: a
+            property Item target
+            onFinished: destroy()
             NumberAnimation {
-                target: page
+                target: a.target
                 property: "opacity"
+                from: 0
                 to: 1
-                duration: 220
+                duration: 200
                 easing.type: Easing.BezierSpline
-                easing.bezierCurve: Theme.curves.ease
+                easing.bezierCurve: Theme.curves.effects
             }
             NumberAnimation {
-                target: page
+                target: a.target
                 property: "rise"
+                from: 8
                 to: 0
                 duration: 400
                 easing.type: Easing.BezierSpline
@@ -78,416 +216,180 @@ Rectangle {
         }
     }
 
-    SequentialAnimation {
-        id: fade
-        NumberAnimation {
-            target: page
-            property: "opacity"
-            to: 0
-            duration: 120
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.curves.effects
-        }
-        ScriptAction {
-            script: win.shownTerm = win.term
-        }
-        NumberAnimation {
-            target: page
-            property: "opacity"
-            to: 1
-            duration: 160
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: Theme.curves.effects
+    Component {
+        id: leave
+        ParallelAnimation {
+            id: b
+            property Item target
+            onFinished: {
+                target.destroy();
+                destroy();
+            }
+            NumberAnimation {
+                target: b.target
+                property: "opacity"
+                to: 0
+                duration: 200
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.effects
+            }
+            NumberAnimation {
+                target: b.target
+                property: "rise"
+                to: 8
+                duration: 400
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curves.dec
+            }
         }
     }
 
     Item {
-        anchors.fill: parent
-        focus: true
-
-        Keys.onPressed: e => {
-            const n = P.pages.length;
-            if (e.modifiers & Qt.ControlModifier) {
-                if (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab)
-                    win.go(((win.cur + (e.key === Qt.Key_Backtab || (e.modifiers & Qt.ShiftModifier) ? -1 : 1)) % n + n) % n);
-                else if (e.key === Qt.Key_PageDown)
-                    win.go(Math.min(n - 1, win.cur + 1));
-                else if (e.key === Qt.Key_PageUp)
-                    win.go(Math.max(0, win.cur - 1));
-                else if (e.key === Qt.Key_F) {
-                    find.forceActiveFocus();
-                    find.selectAll();
-                } else
-                    return;
-                e.accepted = true;
-            } else if (e.key === Qt.Key_Escape) {
-                Qt.quit();
-                e.accepted = true;
-            }
-        }
-
-        Label {
-            x: 26
-            height: 64
-            text: "Settings"
-            size: 19
-            weight: 580
-            font.letterSpacing: -0.1
-        }
+        id: side
+        width: 232
+        height: parent.height
 
         Rectangle {
             id: findBox
-            anchors.right: parent.right
-            anchors.rightMargin: 13
-            y: 12
-            width: 300
-            height: 40
-            radius: 12
+            x: 14
+            y: 18
+            width: parent.width - 14
+            height: 38
+            radius: 8
             color: Look.c.p3
             border.width: find.activeFocus ? 1 : 0
-            border.color: Look.c.ring
+            border.color: Theme.alpha(Look.c.accent, 0.6)
 
             Icon {
-                x: 12
+                x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 20
+                size: 18
                 color: Look.c.fg3
+            }
+
+            Icon {
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                visible: find.text !== ""
+                name: "close"
+                size: 16
+                color: clearHover.hovered ? Look.c.fg : Look.c.fg3
+
+                HoverHandler {
+                    id: clearHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+
+                TapHandler {
+                    onTapped: find.text = ""
+                }
             }
 
             TextInput {
                 id: find
-                x: 40
-                width: parent.width - 40 - 14
-                anchors.verticalCenter: parent.verticalCenter
+                x: 36
+                width: parent.width - 66
+                height: parent.height
+                verticalAlignment: TextInput.AlignVCenter
                 color: Look.c.fg
                 selectionColor: Theme.alpha(Look.c.accent, 0.35)
                 selectByMouse: true
                 clip: true
                 font.family: Theme.fontUi
-                font.pointSize: 10.875
-                font.variableAxes: ({ "wght": 410 })
-                onTextEdited: win.search(text)
+                font.pixelSize: 14
+                onTextChanged: win.filter(text)
                 Keys.onEscapePressed: {
-                    if (text) {
+                    if (text)
                         text = "";
-                        win.search("");
-                    } else
-                        focus = false;
+                    else
+                        win.forceActiveFocus();
                 }
 
-                Text {
+                Label {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !find.text
-                    font.family: Theme.fontUi
-                    font.pointSize: 10.875
-                    renderType: Text.NativeRendering
-                    color: Look.c.fg3
-                    text: "Search settings"
-                }
-            }
-        }
-
-        Item {
-            id: rail
-            x: 8
-            y: 64 + 2
-            width: win.narrow ? 48 : 176
-            height: parent.height - 64 - 8
-
-            Behavior on width {
-                NumberAnimation {
-                    duration: 450
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Look.spatial
-                }
-            }
-
-            Rectangle {
-                id: hl
-                width: parent.width
-                height: 40
-                radius: 12
-                y: win.cur * 42
-                color: Theme.light ? "#f6f3f3" : Look.c.p4
-                border.width: Theme.light ? 1 : 0
-                border.color: Qt.rgba(21 / 255, 21 / 255, 21 / 255, 0.06)
-                opacity: win.term ? 0 : 1
-
-                Behavior on y {
-                    NumberAnimation {
-                        duration: 500
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Look.spatial
-                    }
-                }
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 200
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.curves.ease
-                    }
-                }
-            }
-
-            Column {
-                width: parent.width
-                spacing: 2
-
-                Repeater {
-                    model: P.pages
-
-                    Item {
-                        id: navItem
-                        required property var modelData
-                        required property int index
-                        readonly property bool on: win.cur === index && !win.term
-                        width: rail.width
-                        height: 40
-                        clip: true
-
-                        Row {
-                            x: 14
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: win.narrow ? 0 : 12
-
-                            Icon {
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: navItem.modelData.icon
-                                size: 20
-                                fill: navItem.on ? 1 : 0
-                                color: nl.color
-                            }
-
-                            Label {
-                                id: nl
-                                anchors.verticalCenter: parent.verticalCenter
-                                size: 14
-                                text: navItem.modelData.name
-                                opacity: win.narrow ? 0 : 1
-                                color: navItem.on || navHover.hovered ? Look.c.fg : Look.c.fg2
-                                Behavior on color {
-                                    ColorAnimation {
-                                        duration: 200
-                                    }
-                                }
-                                Behavior on opacity {
-                                    NumberAnimation {
-                                        duration: 200
-                                    }
-                                }
-                            }
-                        }
-
-                        HoverHandler {
-                            id: navHover
-                            cursorShape: Qt.PointingHandCursor
-                        }
-
-                        TapHandler {
-                            onTapped: win.go(navItem.index)
-                        }
-                    }
-                }
-            }
-        }
-
-        Rectangle {
-            id: panel
-            x: rail.x + rail.width + 8
-            y: 64
-            width: parent.width - x - 8
-            height: parent.height - 64 - 8
-            radius: 12
-            color: Look.c.p2
-            border.width: Theme.light ? 1 : 0
-            border.color: Qt.rgba(21 / 255, 21 / 255, 21 / 255, 0.05)
-            clip: true
-
-            Flickable {
-                id: flick
-                anchors.fill: parent
-                contentHeight: page.height + 34 + 48
-                boundsBehavior: Flickable.StopAtBounds
-                clip: true
-
-                Column {
-                    id: page
-                    property real rise: 0
-                    x: (flick.width - width) / 2
-                    y: 34 + rise
-                    width: Math.min(640, flick.width - 48)
-
-                    Loader {
-                        width: parent.width
-                        sourceComponent: win.shownTerm ? results : P.pages[win.shownPage].about ? about : pageView
-                    }
-                }
-            }
-        }
-    }
-
-    component Head: Column {
-        property string title
-        property string sub
-        width: parent?.width ?? 0
-        spacing: 6
-
-        Label {
-            text: parent.title
-            size: 26
-            weight: 560
-            font.letterSpacing: -0.13
-            height: 30
-        }
-
-        Label {
-            text: parent.sub
-            height: 19
-            size: 14
-            color: Look.c.fg3
-        }
-    }
-
-    component Section: Column {
-        id: sec
-        property string title
-        property string icon
-        property string where: ""
-        property var rows: []
-        property string term: ""
-        width: parent?.width ?? 0
-        topPadding: 30
-        spacing: 10
-
-        Row {
-            x: 2
-            spacing: 10
-            height: 20
-
-            Icon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: sec.icon
-                size: 20
-                color: Look.c.fg2
-            }
-
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                text: sec.title
-                size: 15
-                weight: 560
-            }
-
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: sec.where !== ""
-                leftPadding: 2
-                text: "in " + sec.where
-                size: 13
-                color: Look.c.fg3
-            }
-        }
-
-        Rectangle {
-            width: parent.width
-            height: rowsCol.height
-            radius: 14
-            color: Look.c.card
-
-            Column {
-                id: rowsCol
-                width: parent.width
-
-                Repeater {
-                    model: sec.rows
-
-                    SetRow {
-                        required property var modelData
-                        required property int index
-                        row: modelData
-                        first: index === 0
-                        term: sec.term
-                    }
-                }
-            }
-        }
-    }
-
-    Component {
-        id: pageView
-
-        Column {
-            readonly property var p: P.pages[win.shownPage]
-
-            Head {
-                title: parent.p.name
-                sub: parent.p.sub
-            }
-
-            Repeater {
-                model: parent.p.secs
-
-                Section {
-                    required property var modelData
-                    title: modelData.title
-                    icon: modelData.icon
-                    rows: modelData.rows
-                }
-            }
-        }
-    }
-
-    Component {
-        id: results
-
-        Column {
-            Head {
-                visible: win.groups.length > 0
-                readonly property int n: P.count(win.groups)
-                title: n + (n === 1 ? " setting" : " settings")
-                sub: "Wow, that search worked?"
-            }
-
-            Repeater {
-                model: win.groups
-
-                Section {
-                    required property var modelData
-                    title: modelData.title
-                    icon: modelData.icon
-                    where: modelData.page
-                    rows: modelData.rows
-                    term: win.shownTerm
-                }
-            }
-
-            Column {
-                visible: win.groups.length === 0
-                width: parent.width
-                topPadding: 80
-                spacing: 6
-
-                Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Nothing matches “" + find.text.trim() + "”"
-                    size: 17
-                    weight: 560
-                }
-
-                Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Try a word like battery, lock or wallpaper."
                     size: 14
                     color: Look.c.fg3
+                    text: "Search"
+                }
+            }
+        }
+
+        Column {
+            x: 14
+            anchors.top: findBox.bottom
+            anchors.topMargin: 12
+            width: parent.width - 14
+            spacing: 2
+
+            Repeater {
+                model: P.pages
+
+                Item {
+                    id: topic
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: win.cur === index && !win.term
+                    width: parent.width
+                    height: 36
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 8
+                        color: topic.current ? Look.c.p3 : hover.hovered ? Look.c.p2 : Theme.alpha(Look.c.p2, 0)
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 200
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theme.curves.ease
+                            }
+                        }
+                    }
+
+                    Icon {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: topic.modelData.icon
+                        size: 20
+                        fill: topic.current ? 1 : 0
+                        color: topic.current || hover.hovered ? Look.c.fg : Look.c.fg2
+                    }
+
+                    Label {
+                        x: 44
+                        anchors.verticalCenter: parent.verticalCenter
+                        size: 14
+                        text: topic.modelData.name
+                        color: topic.current || hover.hovered ? Look.c.fg : Look.c.fg2
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 200
+                                easing.type: Easing.BezierSpline
+                                easing.bezierCurve: Theme.curves.ease
+                            }
+                        }
+                    }
+
+                    HoverHandler {
+                        id: hover
+                        cursorShape: Qt.PointingHandCursor
+                    }
+
+                    TapHandler {
+                        onTapped: win.pick(topic.index)
+                    }
                 }
             }
         }
     }
 
-    Component {
-        id: about
-
-        About {}
+    Item {
+        id: pane
+        x: side.width
+        width: parent.width - x
+        height: parent.height
+        clip: true
     }
 }
