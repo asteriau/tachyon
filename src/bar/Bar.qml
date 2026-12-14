@@ -142,6 +142,8 @@ PanelWindow {
                     atTop: root.atTop
                 }
 
+                Charge {}
+
                 Clock {
                     id: clock
                 }
