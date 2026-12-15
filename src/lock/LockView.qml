@@ -434,43 +434,14 @@ Item {
                     rightPadding: 14
                     spacing: 8
 
-                    Item {
+                    Cell {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 21 + 2 + 3
-                        height: 11
-
-                        Rectangle {
-                            width: 21
-                            height: 11
-                            radius: 3.5
-                            color: "transparent"
-                            border.width: 1.5
-                            border.color: Theme.c.fg2
-
-                            Rectangle {
-                                x: 2.5
-                                y: 2.5
-                                height: 6
-                                radius: 1.5
-                                width: 16 * Battery.level / 100
-                                color: Battery.charging ? Theme.c.green : Battery.level <= 15 ? Theme.c.red : Theme.c.fg
-                            }
-                        }
-
-                        Rectangle {
-                            x: 22
-                            y: 3.5
-                            width: 2
-                            height: 4
-                            radius: 1
-                            color: Theme.c.fg2
-                        }
                     }
 
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Battery.level + "%"
-                        color: !Battery.charging && Battery.level <= 15 ? Theme.c.red : Theme.c.fg
+                        color: Battery.low ? Theme.c.red : Theme.c.fg
                     }
                 }
             }

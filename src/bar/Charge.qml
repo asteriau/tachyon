@@ -6,18 +6,13 @@ import qs.widgets
 Item {
     id: root
 
-    readonly property bool low: !Battery.charging && Battery.level <= 15
-
     visible: Battery.present
     implicitWidth: visible ? row.implicitWidth + 16 : 0
     implicitHeight: 38
 
-    Shade {
-        x: 2
-        y: 3
-        width: parent.width - 4
-        height: 32
-        lit: hover.hovered
+    Ink {
+        target: cell
+        x: row.x + cell.x
     }
 
     Ink {
@@ -31,37 +26,9 @@ Item {
         height: 38
         spacing: 7
 
-        Item {
+        Cell {
+            id: cell
             anchors.verticalCenter: parent.verticalCenter
-            width: 21 + 2 + 3
-            height: 11
-
-            Rectangle {
-                width: 21
-                height: 11
-                radius: 3.5
-                color: "transparent"
-                border.width: 1.5
-                border.color: root.low ? Theme.c.red : Theme.c.fg2
-
-                Rectangle {
-                    x: 2.5
-                    y: 2.5
-                    height: 6
-                    radius: 1.5
-                    width: 16 * Math.max(0, Math.min(100, Battery.level)) / 100
-                    color: Battery.charging ? Theme.c.green : root.low ? Theme.c.red : Theme.c.fg
-                }
-            }
-
-            Rectangle {
-                x: 22
-                y: 3.5
-                width: 2
-                height: 4
-                radius: 1
-                color: root.low ? Theme.c.red : Theme.c.fg2
-            }
         }
 
         Label {
@@ -69,11 +36,7 @@ Item {
             height: 38
             weight: 450
             text: Battery.level + "%"
-            color: root.low ? Theme.c.red : Theme.c.fg
+            color: Battery.low ? Theme.c.red : Theme.c.fg
         }
-    }
-
-    HoverHandler {
-        id: hover
     }
 }

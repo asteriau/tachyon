@@ -11,6 +11,7 @@ Singleton {
     readonly property bool present: (dev?.isLaptopBattery ?? false) && dev.isPresent
     readonly property int level: Math.round((dev?.percentage ?? 0) * 100)
     readonly property bool charging: dev?.state === UPowerDeviceState.Charging || dev?.state === UPowerDeviceState.PendingCharge || dev?.state === UPowerDeviceState.FullyCharged
+    readonly property bool low: !charging && level <= Config.options.batLow
     property var state: null
 
     function tell(title: string, body: string, urgency: string): void {
