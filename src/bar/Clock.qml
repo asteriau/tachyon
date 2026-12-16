@@ -25,16 +25,6 @@ Item {
         lit: hover.hovered || ShellState.calendar
     }
 
-    Ink {
-        target: day
-        x: words.x + day.x
-    }
-
-    Ink {
-        target: time
-        x: words.x + time.x
-    }
-
     Row {
         id: words
         x: 8

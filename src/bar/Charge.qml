@@ -10,16 +10,6 @@ Item {
     implicitWidth: visible ? row.implicitWidth + 16 : 0
     implicitHeight: 38
 
-    Ink {
-        target: cell
-        x: row.x + cell.x
-    }
-
-    Ink {
-        target: pct
-        x: row.x + pct.x
-    }
-
     Row {
         id: row
         x: 8

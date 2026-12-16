@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import qs.common
 import qs.services
+import qs.widgets
 
 Column {
     width: parent?.width ?? 380
@@ -58,6 +59,8 @@ Column {
                 color: Theme.c.fg3
                 font.family: Theme.fontUi
                 font.pixelSize: 12
+
+                TextCast {}
             }
 
             TimeField {
@@ -77,6 +80,8 @@ Column {
 
     component TimeField: TextField {
         required property string key
+
+        InputCast {}
 
         width: 56
         height: 30

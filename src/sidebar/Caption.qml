@@ -10,7 +10,6 @@ Label {
     bottomPadding: 4
     height: implicitHeight
     size: 12
-    style: Text.Normal
     color: Theme.c.fg3
     verticalAlignment: Text.AlignTop
 }

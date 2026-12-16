@@ -16,7 +16,6 @@ Item {
         x: 14
         height: 52
         size: 14
-        style: Text.Normal
         color: Theme.c.fg2
         text: root.what + " is off"
     }

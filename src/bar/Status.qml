@@ -29,21 +29,6 @@ Item {
         lit: hover.hovered || ShellState.sidebar
     }
 
-    Ink {
-        target: netIcon
-        x: row.x + netIcon.x
-    }
-
-    Ink {
-        target: btIcon
-        x: row.x + btIcon.x
-    }
-
-    Ink {
-        target: volIcon
-        x: row.x + volIcon.x
-    }
-
     Row {
         id: row
         x: 8

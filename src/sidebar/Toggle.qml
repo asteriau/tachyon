@@ -49,7 +49,6 @@ Item {
             height: 24
             size: 24
             fill: root.on ? 1 : 0
-            style: Text.Normal
             name: root.on ? root.onIcon : root.offIcon
             color: root.on ? Theme.c.fg : Theme.c.fg2
             Behavior on color { EaseColor {} }

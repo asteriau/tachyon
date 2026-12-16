@@ -186,7 +186,6 @@ Scope {
                         height: parent.height
                         size: mq.size
                         weight: mq.weight
-                        style: Text.Normal
                         color: mq.color
                         text: mq.text
                     }
@@ -196,7 +195,6 @@ Scope {
                         height: parent.height
                         size: mq.size
                         weight: mq.weight
-                        style: Text.Normal
                         color: mq.color
                         text: mq.text
                     }
@@ -333,7 +331,7 @@ Scope {
                         radius: 9.5
                         color: Theme.c.bg
 
-                        IconImage {
+                        AppIcon {
                             anchors.centerIn: parent
                             implicitSize: 16
                             source: parent.icon
@@ -400,7 +398,6 @@ Scope {
                         width: 36
                         height: 44
                         size: 14
-                        style: Text.Normal
                         horizontalAlignment: Text.AlignHCenter
                         color: win.paused ? Theme.c.fg3 : Theme.c.fg2
                         text: root.time(win.at * win.length)
@@ -478,7 +475,6 @@ Scope {
                         width: 36
                         height: 44
                         size: 14
-                        style: Text.Normal
                         horizontalAlignment: Text.AlignHCenter
                         color: win.paused ? Theme.c.fg3 : Theme.c.fg2
                         text: root.time(win.length)
@@ -529,7 +525,6 @@ Scope {
                 name: c.glyph
                 size: c.big ? 32 : 24
                 fill: 1
-                style: Text.Normal
                 scale: t.pressed ? .94 : 1
                 Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
             }

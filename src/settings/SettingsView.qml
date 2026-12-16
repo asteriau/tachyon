@@ -289,6 +289,9 @@ Rectangle {
 
             TextInput {
                 id: find
+
+                InputCast {}
+
                 x: 36
                 width: parent.width - 66
                 height: parent.height

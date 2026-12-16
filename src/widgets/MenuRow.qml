@@ -32,11 +32,10 @@ Item {
         height: 36
         name: root.checked && !root.glyph ? "check" : root.glyph
         size: 18
-        style: Text.Normal
         color: text.color
     }
 
-    IconImage {
+    AppIcon {
         visible: root.image !== ""
         x: 10
         y: 9
@@ -50,7 +49,6 @@ Item {
         height: 36
         text: root.label
         size: 14
-        style: Text.Normal
         color: hover.hovered ? (root.bad ? "#e6a6a0" : Theme.c.fg) : Theme.c.fg2
     }
 
@@ -60,7 +58,6 @@ Item {
         height: 36
         name: "chevron_right"
         size: 18
-        style: Text.Normal
         color: text.color
     }
 

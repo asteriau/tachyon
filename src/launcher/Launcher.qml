@@ -412,6 +412,8 @@ Scope {
                             text: cell.modelData.e ?? ""
                             font.family: "Noto Color Emoji"
                             font.pixelSize: 24
+
+                            TextCast {}
                         }
 
                         HoverHandler {
@@ -544,7 +546,7 @@ Scope {
                                 width: row.modelData.clip ? 36 : 24
                                 height: 24
 
-                                IconImage {
+                                AppIcon {
                                     visible: (row.modelData.img ?? "") !== ""
                                     anchors.fill: parent
                                     source: row.modelData.img ?? ""
@@ -750,6 +752,8 @@ Scope {
 
                     TextInput {
                         id: field
+
+                        InputCast {}
 
                         x: 46
                         width: parent.width - x - 6 - tail.width - 12

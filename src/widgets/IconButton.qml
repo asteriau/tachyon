@@ -25,7 +25,6 @@ Item {
         name: root.glyph
         size: 20
         fill: root.pressed ? 1 : 0
-        style: Text.Normal
         color: hover.hovered || root.pressed ? Theme.c.fg : Theme.c.fg2
         Behavior on fill { NumberAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
         Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }

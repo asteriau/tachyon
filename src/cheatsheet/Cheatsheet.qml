@@ -256,6 +256,9 @@ Scope {
 
                             TextInput {
                                 id: field
+
+                                InputCast {}
+
                                 x: 44
                                 width: parent.width - 44 - 44
                                 anchors.verticalCenter: parent.verticalCenter
@@ -496,6 +499,8 @@ Scope {
                                                                 font.family: Theme.fontUi
                                                                 font.pointSize: 9.375
                                                                 renderType: Text.NativeRendering
+
+                                                                TextCast {}
                                                             }
 
                                                             Text {
@@ -505,6 +510,8 @@ Scope {
                                                                 font.pointSize: 9.375
                                                                 font.variableAxes: ({ "wght": key.last ? 600 : 450 })
                                                                 renderType: Text.NativeRendering
+
+                                                                TextCast {}
                                                             }
                                                         }
                                                     }
@@ -529,6 +536,8 @@ Scope {
                                                 font.pixelSize: 14
                                                 font.variableAxes: ({ "wght": 410 })
                                                 renderType: Text.NativeRendering
+
+                                                TextCast {}
                                             }
                                         }
                                     }

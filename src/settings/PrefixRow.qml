@@ -87,6 +87,9 @@ Item {
 
         TextInput {
             id: input
+
+            InputCast {}
+
             anchors.fill: parent
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter

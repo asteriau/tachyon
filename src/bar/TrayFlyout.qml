@@ -99,7 +99,7 @@ PopupWindow {
                         opacity: tapHover.hovered ? 1 : 0
                     }
 
-                    IconImage {
+                    AppIcon {
                         anchors.centerIn: parent
                         implicitSize: 18
                         source: cell.modelData.icon

@@ -18,7 +18,6 @@ Rectangle {
         id: label
         visible: !root.glyph
         anchors.centerIn: parent
-        style: Text.Normal
         size: 12
         text: root.text
     }
@@ -28,7 +27,6 @@ Rectangle {
         anchors.centerIn: parent
         name: root.glyph
         size: 17
-        style: Text.Normal
         color: Theme.c.fg2
     }
 

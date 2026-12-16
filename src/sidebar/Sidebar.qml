@@ -164,7 +164,6 @@ Scope {
                         Label {
                             x: 14
                             height: 44
-                            style: Text.Normal
                             weight: 560
                             text: win.titles[win.menu] ?? ""
                         }
@@ -210,7 +209,6 @@ Scope {
                         Label {
                             x: 14
                             height: 44
-                            style: Text.Normal
                             color: Theme.c.fg2
                             text: N.uptime(win.uptime)
                         }
@@ -279,7 +277,6 @@ Scope {
 
                             Label {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                style: Text.Normal
                                 size: 14
                                 color: Theme.c.fg2
                                 text: empty.dnd ? "Notifications paused" : "No notifications"

@@ -237,6 +237,8 @@ Item {
                         easing.type: Easing.InOutQuad
                     }
                 }
+
+                TextCast {}
             }
 
             Item {

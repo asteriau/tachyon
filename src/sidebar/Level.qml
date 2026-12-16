@@ -55,7 +55,6 @@ Item {
             anchors.centerIn: parent
             name: root.glyph
             size: 20
-            style: Text.Normal
             color: muteHover.hovered && !root.name ? Theme.c.fg : Theme.c.fg2
             opacity: root.muted && root.name ? .45 : 1
             Behavior on opacity { Dim {} }
@@ -107,7 +106,6 @@ Item {
         width: 76
         height: 44
         size: 14
-        style: Text.Normal
         elide: Text.ElideRight
         text: root.name
         color: root.muted ? Theme.c.fg3 : Theme.c.fg2
@@ -215,7 +213,6 @@ Item {
         width: root.valueWidth
         height: 44
         size: 14
-        style: Text.Normal
         horizontalAlignment: root.valueWidth > 36 ? Text.AlignRight : Text.AlignHCenter
         rightPadding: root.valueWidth > 36 ? 4 : 0
         text: root.valueText

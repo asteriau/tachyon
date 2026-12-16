@@ -38,10 +38,6 @@ Item {
         lit: hover.hovered || root.open
     }
 
-    Ink {
-        target: chev
-    }
-
     Icon {
         id: chev
         anchors.centerIn: parent

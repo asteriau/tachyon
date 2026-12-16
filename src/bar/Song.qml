@@ -92,21 +92,9 @@ Item {
         width: 26
         height: 26
         radius: 13
-        offset.y: 4
-        blur: 6
-        color: Qt.rgba(0, 0, 0, .6)
-        opacity: disc.opacity * root.face
-    }
-
-    RectangularShadow {
-        x: disc.x
-        y: disc.y
-        width: 26
-        height: 26
-        radius: 13
-        offset.y: 2
-        blur: 2
-        color: Qt.rgba(0, 0, 0, .8)
+        offset.y: Theme.castY(26)
+        blur: Theme.castBlur(26)
+        color: Qt.rgba(0, 0, 0, Theme.castAlpha(Theme.c.fg))
         opacity: disc.opacity * root.face
     }
 
@@ -161,10 +149,6 @@ Item {
         layer.effect: ShaderEffect {
             property real from: 1 - 36 / titleBox.width
             fragmentShader: Qt.resolvedUrl("../shaders/fade.frag.qsb")
-        }
-
-        Ink {
-            target: label
         }
 
         Label {

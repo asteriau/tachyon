@@ -27,6 +27,9 @@ Rectangle {
 
     TextInput {
         id: input
+
+        InputCast {}
+
         anchors.fill: parent
         anchors.leftMargin: 10
         anchors.rightMargin: 10

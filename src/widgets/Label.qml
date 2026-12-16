@@ -11,4 +11,6 @@ Text {
     font.variableAxes: ({ "wght": weight, "opsz": size })
     renderType: Text.NativeRendering
     verticalAlignment: Text.AlignVCenter
+
+    TextCast {}
 }

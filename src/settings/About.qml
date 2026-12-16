@@ -21,6 +21,8 @@ Column {
             lineHeightMode: Text.FixedHeight
             lineHeight: 26
             renderType: Text.NativeRendering
+
+            TextCast {}
         }
 
         Item {
@@ -38,6 +40,8 @@ Column {
             lineHeightMode: Text.FixedHeight
             lineHeight: 26
             renderType: Text.NativeRendering
+
+            TextCast {}
         }
 
         Item {

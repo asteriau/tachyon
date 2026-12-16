@@ -194,7 +194,7 @@ Item {
             radius: 9.5
             color: Theme.c.bg
 
-            IconImage {
+            AppIcon {
                 visible: root.appIcon !== ""
                 anchors.centerIn: parent
                 implicitSize: 16
@@ -207,12 +207,11 @@ Item {
                 name: root.glyph
                 size: 13
                 fill: 1
-                style: Text.Normal
                 color: Theme.c.fg
             }
         }
 
-        IconImage {
+        AppIcon {
             visible: root.image === "" && root.appIcon !== ""
             anchors.fill: parent
             source: root.appIcon
@@ -228,7 +227,6 @@ Item {
                 anchors.centerIn: parent
                 name: root.latest.critical ? "warning" : root.glyph || "notifications"
                 size: 20
-                style: Text.Normal
                 color: root.latest.critical ? Theme.c.red : Theme.c.fg2
             }
         }
@@ -254,7 +252,6 @@ Item {
                     height: 24
                     width: Math.min(implicitWidth, parent.width - when.implicitWidth - 8)
                     elide: Text.ElideRight
-                    style: Text.Normal
                     text: root.single ? root.n?.summary ?? "" : root.group.app
                     size: root.single ? 15 : 14
                     weight: root.single ? 560 : root.fw
@@ -264,7 +261,6 @@ Item {
                 Label {
                     id: when
                     height: 24
-                    style: Text.Normal
                     size: 12
                     weight: root.fw
                     color: Theme.c.fg3
@@ -295,7 +291,6 @@ Item {
                     Label {
                         visible: !root.single
                         height: 24
-                        style: Text.Normal
                         size: 12
                         weight: root.fw
                         color: chevHover.hovered ? Theme.c.fg : Theme.c.fg3
@@ -306,7 +301,6 @@ Item {
                         height: 24
                         name: "expand_more"
                         size: 18
-                        style: Text.Normal
                         color: chevHover.hovered ? Theme.c.fg : Theme.c.fg3
                         rotation: root.open ? 180 : 0
                         Behavior on rotation { NumberAnimation { duration: 350; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curves.ease } }
@@ -333,7 +327,6 @@ Item {
                 y: 1
                 width: parent.width
                 height: root.lh
-                style: Text.Normal
                 size: 14
                 weight: root.fw
                 color: Theme.c.fg2
@@ -356,7 +349,6 @@ Item {
                 y: 1
                 visible: root.lay
                 width: parent.width
-                style: Text.Normal
                 size: 14
                 weight: root.fw
                 color: Theme.c.fg2
@@ -400,7 +392,6 @@ Item {
                     Label {
                         id: who
                         height: root.lh
-                        style: Text.Normal
                         size: 14
                         weight: 560
                         lineHeight: root.lh
@@ -413,7 +404,6 @@ Item {
                         id: wrapped
                         x: who.implicitWidth + 8
                         width: parent.width - x
-                        style: Text.Normal
                         size: 14
                         weight: root.fw
                         color: Theme.c.fg2

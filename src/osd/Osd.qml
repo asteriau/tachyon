@@ -99,7 +99,6 @@ Scope {
                     width: 24
                     height: 40
                     size: 22
-                    style: Text.Normal
                     name: root.kind === "brightness" ? "light_mode" : "volume_up"
                 }
 
@@ -134,7 +133,6 @@ Scope {
                     x: 196
                     width: 24
                     height: 40
-                    style: Text.Normal
                     horizontalAlignment: Text.AlignHCenter
                     text: Math.round(root.level * 100)
                 }

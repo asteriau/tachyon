@@ -116,7 +116,6 @@ Scope {
                 layer.smooth: true
                 x: 14 + dx
                 height: 44
-                style: Text.Normal
                 weight: 560
                 opacity: which === 0 ? 1 : 0
                 text: page ? C.title(page.year, page.month) : ""
@@ -163,7 +162,6 @@ Scope {
                         Label {
                             anchors.fill: parent
                             size: 14
-                            style: Text.Normal
                             weight: cell.modelData.today ? 560 : 410
                             horizontalAlignment: Text.AlignHCenter
                             color: cell.modelData.out ? Theme.c.fg3 : Theme.c.fg
@@ -271,7 +269,6 @@ Scope {
                                     width: 296 / 7
                                     height: 24
                                     size: 12
-                                    style: Text.Normal
                                     color: Theme.c.fg3
                                     horizontalAlignment: Text.AlignHCenter
                                     text: modelData

@@ -54,12 +54,11 @@ Item {
             anchors.centerIn: parent
             name: root.glyph
             size: root.glyph === "wifi" || root.glyph === "lan" ? 17 : 20
-            style: Text.Normal
             color: root.tone
             Behavior on color { Tint {} }
         }
 
-        IconImage {
+        AppIcon {
             visible: root.image !== ""
             anchors.centerIn: parent
             implicitSize: 20
@@ -81,7 +80,6 @@ Item {
                 name: "lock"
                 size: 11
                 fill: 1
-                style: Text.Normal
                 color: Theme.c.fg2
             }
         }
@@ -202,7 +200,6 @@ Item {
                 id: nameLabel
                 width: parent.width
                 size: 14
-                style: Text.Normal
                 elide: Text.ElideRight
                 text: root.name
                 color: root.tone
@@ -214,7 +211,6 @@ Item {
                 y: nameLabel.implicitHeight
                 width: parent.width
                 size: 12
-                style: Text.Normal
                 elide: Text.ElideRight
                 text: root.shownNote
                 color: root.busy ? Theme.c.fg2 : Theme.c.fg3

@@ -195,6 +195,9 @@ Column {
 
                 TextField {
                     id: pw
+
+                    InputCast {}
+
                     y: Math.round((parent.height - height) / 2)
                     width: field.width - 6 - go.width
                     height: 32

@@ -23,7 +23,6 @@ Item {
         id: label
         anchors.centerIn: parent
         size: 14
-        style: Text.Normal
         color: hover.hovered ? Theme.c.fg : Theme.c.fg2
         text: root.text
     }

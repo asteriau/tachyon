@@ -123,6 +123,8 @@ Scope {
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 21
                         renderType: Text.NativeRendering
+
+                        TextCast {}
                     }
                 }
 
